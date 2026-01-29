@@ -50,5 +50,5 @@ TTK-PERSONALWORKMANAGEMENT/           <-- THƯ MỤC GỐC (Root)
     │       └── task/                 # CreateTaskPage, TaskDetailPage
 ## Author
 523H0039 - Pham Nguyen Duy Khang
-523H0094 - Nguyen Quoc Thang
+523H0094 - Nguyen Quoc ThAng
 523H0097 - Nguyen Cong Thinh
