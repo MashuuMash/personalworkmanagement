@@ -1,0 +1,119 @@
+Quản lý công việc cá nhân 
+(Personal Work Management)
+Giới thiệu đề tài: 
+Trong bối cảnh khối lượng công việc cá nhân ngày càng tăng, việc quản lý và sắp xếp công việc một cách hiệu quả trở thành nhu cầu thiết yếu. Nhiều cá nhân gặp khó khăn trong việc theo dõi tiến độ và hoàn thành công việc đúng thời hạn, dẫn đến giảm hiệu suất và gia tăng áp lực.
+
+Hệ thống quản lý công việc cá nhân được đề xuất nhằm hỗ trợ người dùng lập kế hoạch, tổ chức và theo dõi các công việc hằng ngày thông qua các chức năng như tạo công việc, phân loại, lập lịch và nhắc nhở. Đồng thời, đề tài được lựa chọn để áp dụng các design pattern trong thiết kế hệ thống, qua đó nâng cao tính linh hoạt, khả năng mở rộng và dễ bảo trì của phần mềm, đồng thời phục vụ mục tiêu nghiên cứu và học tập về thiết kế phần mềm.
+
+Đặc tả hệ thống: 
+Hệ thống quản lý công việc cá nhân là một ứng dụng phần mềm phục vụ cho một người dùng duy nhất, tập trung vào việc quản lý các công việc cá nhân. Hệ thống cho phép người dùng tạo, chỉnh sửa, xóa và theo dõi trạng thái công việc; phân loại công việc theo mức độ ưu tiên hoặc danh mục; lập lịch và thiết lập nhắc nhở cho các công việc quan trọng.
+
+Hệ thống được thiết kế với giao diện trực quan (node, schedule, list, log, & table), hỗ trợ lưu trữ dữ liệu công việc và cung cấp các chức năng thống kê cơ bản nhằm giúp người dùng đánh giá hiệu quả làm việc theo thời gian. Các yêu cầu về bảo mật và hiệu năng được đảm bảo ở mức phù hợp với phạm vi sử dụng cá nhân.
+
+Phạm vi của đề tài:
+Phạm vi nghiên cứu của đề tài tập trung vào việc phân tích, thiết kế và xây dựng một hệ thống quản lý công việc cá nhân với các chức năng cốt lõi. Đồng thời áp dụng các mẫu thiết kế đã học một cách hợp lý vào hệ thống để thể hiện khả năng ứng dụng, quản lý, mở rộng hệ thống về mặt mã nguồn.
+
+Nghiên cứu không mở rộng sang các hệ thống quản lý công việc nhóm hoặc quản lý dự án phức tạp.
+
+Hạn chế về phạm vi và chức năng: 
+Hệ thống chỉ hỗ trợ một người dùng và không bao gồm các chức năng làm việc nhóm như phân công công việc, chia sẻ nhiệm vụ hay trao đổi giữa nhiều người dùng. Các chức năng nâng cao như trí tuệ nhân tạo, tự động tối ưu lịch làm việc hoặc phân tích hành vi người dùng không nằm trong phạm vi của đề tài.
+
+Ngoài ra, hệ thống chỉ cung cấp các báo cáo và thống kê ở mức cơ bản, phục vụ mục đích theo dõi và đánh giá hiệu suất cá nhân, không hướng đến phân tích chuyên sâu hoặc báo cáo quản trị.
+
+Hạn chế về công nghệ: 
+Hệ thống được phát triển với quy mô nhỏ, sử dụng các công nghệ phổ biến và dễ triển khai như java. Do giới hạn về thời gian và nguồn lực, hệ thống không tập trung vào khả năng mở rộng lớn, xử lý dữ liệu phức tạp hoặc tích hợp sâu với các nền tảng bên ngoài.
+
+Các yếu tố như khả năng hoạt động đa nền tảng, đồng bộ dữ liệu thời gian thực giữa nhiều thiết bị hoặc mức độ bảo mật cao cấp không được xem là yêu cầu bắt buộc trong phạm vi của đề tài.
+
+Mô tả chức năng
+4.1 Quản lý tài khoản cá nhân
+Đăng ký và đăng nhập người dùng cá nhân.
+
+Quản lý thông tin cá nhân (tên, email, ảnh đại diện).
+
+Lưu trạng thái đăng nhập và cấu hình cá nhân.
+
+4.2 Quản lý công việc cá nhân
+Tạo công việc mới với các thông tin:
+
+Tên công việc
+
+Mô tả chi tiết
+
+Thời hạn hoàn thành
+
+Mức độ ưu tiên
+
+Trạng thái công việc
+
+Chỉnh sửa, cập nhật và xóa công việc.
+
+Đánh dấu công việc đã hoàn thành.
+
+4.3 Phân loại và tổ chức công việc
+Tạo danh mục hoặc nhãn (tag) cho công việc.
+
+Sắp xếp công việc theo:
+
+Thời hạn
+
+Mức độ ưu tiên
+
+Trạng thái
+
+Lọc công việc theo danh mục hoặc nhãn.
+
+Tìm kiếm công việc theo từ khóa.
+
+4.4 Lập lịch và nhắc nhở
+Hiển thị công việc theo lịch ngày, tuần, tháng.
+
+Thiết lập nhắc nhở trước thời hạn hoàn thành.
+
+Thông báo khi công việc sắp đến hạn hoặc quá hạn.
+
+4.5 Theo dõi tiến độ cá nhân
+Cập nhật trạng thái công việc (chưa làm, đang làm, hoàn thành).
+
+Theo dõi tiến độ công việc theo thời gian.
+
+Hiển thị danh sách công việc đã hoàn thành và chưa hoàn thành.
+
+4.6 Thống kê và đánh giá hiệu suất
+Thống kê số lượng công việc:
+
+Đã hoàn thành
+
+Đang thực hiện
+
+Quá hạn
+
+Đánh giá hiệu suất làm việc cá nhân theo thời gian.
+
+Hiển thị biểu đồ tiến độ đơn giản.
+
+4.7 Lưu trữ lịch sử công việc
+Lưu lại lịch sử tạo, chỉnh sửa và hoàn thành công việc.
+
+Cho phép xem lại các công việc đã thực hiện trong quá khứ.
+
+Hỗ trợ phục vụ việc tự đánh giá và cải thiện thói quen làm việc.
+
+4.8 Tùy chỉnh và trải nghiệm người dùng
+Cho phép người dùng cấu hình:
+
+Cách sắp xếp mặc định
+
+Thời gian nhắc nhở
+
+Giao diện hiển thị
+
+Lưu cấu hình cá nhân cho các lần sử dụng sau.
+
+4.9 Bổ sung: Tính năng nâng cao
+
+Nhập công việc từ excel, csv, word (như lịch tuần có công việc của mình)
+Xuất công việc ra csv
+Chia nhỏ công việc để xử lý
+Hệ thống tương thích với điện thoại, tablet.
+Đồng bộ dữ liệu lên cloud như vào tài khoản Google.
