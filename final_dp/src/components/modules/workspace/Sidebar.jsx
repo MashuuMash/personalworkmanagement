@@ -1,8 +1,10 @@
-import React from "react"
+import React, { useState } from "react";
 import { ChevronLeft, ChevronRight, Inbox, Calendar, Star, Plus, Settings } from 'lucide-react';
+import SettingsPopover from "./SettingsPopover";
 
-const Sidebar = ({ isCollapsed, toggleSidebar }) => {
-
+const Sidebar = ({ isCollapsed, toggleSidebar, onOpenModal}) => {
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false); 
+    const [theme, setTheme] = useState('light');
     const categories = [
         { id: 1, name: "Học tập", color: "bg-blue-400", count: 5 },
         { id: 2, name: "Dự án", color: "bg-purple-400", count: 2 },
@@ -33,7 +35,25 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
                     </span>
                 </div>
             </div>
-
+            {/* 🆕 NÚT THÊM TASK MỚI (Thêm vào đây) */}
+            <div className="px-4 mb-6">
+                <button 
+                    onClick={onOpenModal} // Gọi hàm mở Modal từ App.jsx
+                    className={`
+                        flex items-center bg-blue-600 hover:bg-blue-700 text-white 
+                        rounded-xl shadow-lg shadow-blue-100 transition-all duration-300 group
+                        ${isCollapsed ? 'w-10 h-10 justify-center ml-1' : 'w-full py-3 px-4 justify-start gap-3'}
+                    `}
+                >
+                    <Plus size={20} className="flex-shrink-0" />
+                    <span className={`
+                        font-bold text-sm whitespace-nowrap transition-all duration-300
+                        ${isCollapsed ? 'w-0 opacity-0 hidden' : 'w-auto opacity-100 block'}
+                    `}>
+                        Create Task
+                    </span>
+                </button>
+            </div>
             {/* Navigation chính */}
             <nav className="flex-1 px-4 overflow-x-hidden overflow-y-auto">
                 <div className="space-y-1 mb-8">
@@ -74,10 +94,16 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
             </nav>
             {/* User Profile Section - Settings to ngang SidebarItem */}
             <div className={`mt-auto border-t border-gray-100 transition-all duration-300 ${isCollapsed ? 'p-2 pt-14' : 'p-4'}`}>
+                <SettingsPopover 
+                    isOpen={isSettingsOpen} 
+                    onClose={() => setIsSettingsOpen(false)} 
+                    theme={theme} 
+                    setTheme={setTheme}
+                    onLogout={() => console.log("Logout!")}
+                />
                 <div className="relative flex items-center p-2 rounded-2xl transition-all duration-300 group">
-
                     {/* Nút Cài đặt - To bằng SidebarItem */}
-                    <button className={`
+                    <button onClick={() => setIsSettingsOpen(!isSettingsOpen)} className={`
             absolute transition-all duration-500 ease-in-out text-gray-400 hover:text-blue-600 
             hover:bg-blue-50 rounded-xl flex items-center justify-center
             w-11 h-11 ${isCollapsed ? 'top-[-48px] left-1/2 -translate-x-1/2' : 'right-0 top-1/2 -translate-y-1/2'}`}>

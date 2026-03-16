@@ -5,6 +5,7 @@ import Taskcard from "../../components/modules/workspace/Taskcard";
 import GridView from "../../components/modules/workspace/views/GridView";
 import ListView from "../../components/modules/workspace/views/ListView";
 import CalendarView from "../../components/modules/workspace/views/CalendarView";
+import TaskModal from "../../components/modules/task/TaskModal";
 
 const MOCK_TASKS = [
     { id: 1, title: "Thiết kế UI Dashboard", priority: "HIGH", deadline: "12/02/2026", status: "TODO", category: "Design", tags: ["UI", "Web"] },
@@ -15,8 +16,8 @@ const MOCK_TASKS = [
 
 const WorkspacePage = () => {
     const [isCollapsed, setIsCollapsed] = useState(false);
-
     const [viewMode, setViewMode] = useState('GRID');
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const ViewStrategies = {
         GRID: <GridView tasks={MOCK_TASKS}/>,
@@ -28,6 +29,7 @@ const WorkspacePage = () => {
             <Sidebar
                 isCollapsed={isCollapsed}
                 toggleSidebar={() => setIsCollapsed(!isCollapsed)}
+                onOpenModal={() => setIsModalOpen(true)}
             />
             <main className="flex-1 flex flex-col h-full overflow-hidden bg-gray-50">
                 <Toolbar viewMode={viewMode} setViewMode={setViewMode} onSearch={(k) => console.log(k)} />
@@ -37,6 +39,14 @@ const WorkspacePage = () => {
                     {ViewStrategies[viewMode] || ViewStrategies.GRID}
                 </div>
             </main>
+            <TaskModal 
+                isOpen={isModalOpen} 
+                onClose={() => setIsModalOpen(false)} 
+                onAdd={(task) => {
+                    console.log("Dữ liệu nhận được:", task);
+                    setIsModalOpen(false); // Đóng modal sau khi thêm
+                }}
+            />
         </div>
     );
 }
