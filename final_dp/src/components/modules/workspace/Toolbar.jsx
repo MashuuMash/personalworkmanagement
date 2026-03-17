@@ -1,61 +1,74 @@
-import React from "react";
-import {Search, Filter, LayoutGrid, List, Calendar} from 'lucide-react';
+import React, { useState } from "react"; // Thêm useState ở đây
+import { 
+  Search, Filter, LayoutGrid, List, Calendar, 
+  Upload, Download, FileJson, FileSpreadsheet 
+} from 'lucide-react';
+import FilterPanel from "./FilterPanel"; // Import trực tiếp vào đây
 
-const Toolbar = ({viewMode, setViewMode, onSearch}) => {
+const Toolbar = ({ viewMode, setViewMode, onSearch }) => {
+    // Tự quản lý trạng thái đóng mở Filter tại đây
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+
     return (
     <div className="flex justify-between items-center p-4 bg-white border-b border-gray-200">
-      
-      {/* --- CỤM TRÁI: Tìm kiếm & Lọc --- */}
       <div className="flex items-center gap-3 w-1/2">
-        {/* Ô Tìm kiếm */}
         <div className="relative w-full max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
           <input 
             type="text" 
             placeholder="Tìm kiếm task..." 
-            // Sự kiện onChange: Mỗi lần gõ 1 phím, nó sẽ gọi hàm này
             onChange={(e) => onSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-gray-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-gray-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all border-none"
           />
         </div>
 
-        {/* Nút Lọc (Chưa có chức năng, làm UI trước) */}
-        <button className="flex items-center gap-2 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg border border-gray-200 text-sm font-medium transition-colors">
-          <Filter size={16} />
-          <span>Lọc</span>
-        </button>
+        {/* Cụm nút Lọc */}
+        <div className="relative"> {/* Phải có relative để FilterPanel hít theo */}
+          <button 
+            onClick={() => setIsFilterOpen(!isFilterOpen)} // Đảo trạng thái khi bấm
+            className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 rounded-xl border border-gray-200 text-sm font-bold transition-all active:scale-95"
+          >
+            <Filter size={16} />
+            <span>Lọc</span>
+          </button>
+
+          {/* Hiển thị FilterPanel ngay tại đây */}
+          <FilterPanel 
+            isOpen={isFilterOpen} 
+            onClose={() => setIsFilterOpen(false)} 
+          />
+        </div>
+        <div className="flex items-center gap-1 pl-3 border-l border-gray-200">
+          <button 
+            title="Nhập từ Excel/CSV (Adapter Pattern)"
+            className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all"
+            onClick={() => console.log("Kích hoạt Adapter: Nhập file")}
+          >
+            <Upload size={18} />
+          </button>
+          
+          <button 
+            title="Xuất ra CSV (Factory Method)"
+            className="p-2 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all"
+            onClick={() => console.log("Kích hoạt Factory: Xuất CSV")}
+          >
+            <Download size={18} />
+          </button>
+        </div>
       </div>
 
-      {/* --- CỤM PHẢI: Chuyển đổi giao diện (View Mode) --- */}
-      <div className="flex bg-gray-100 p-1 rounded-lg">
-        {/* Nút Grid View */}
-        <button 
-          onClick={() => setViewMode('GRID')} // Báo Sếp: "Đổi sang Grid đi!"
-          className={`p-2 rounded transition-all ${viewMode === 'GRID' ? 'bg-white shadow text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
-          title="Xem dạng lưới"
-        >
+      {/* Cụm View Mode giữ nguyên như cũ */}
+      <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200">
+        <button onClick={() => setViewMode('GRID')} className={`p-2 rounded-lg ${viewMode === 'GRID' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-400'}`}>
           <LayoutGrid size={18} />
         </button>
-
-        {/* Nút List View */}
-        <button 
-          onClick={() => setViewMode('LIST')} // Báo Sếp: "Đổi sang List đi!"
-          className={`p-2 rounded transition-all ${viewMode === 'LIST' ? 'bg-white shadow text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
-          title="Xem danh sách"
-        >
+        <button onClick={() => setViewMode('LIST')} className={`p-2 rounded-lg ${viewMode === 'LIST' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-400'}`}>
           <List size={18} />
         </button>
-
-        {/* Nút Calendar View */}
-        <button 
-          onClick={() => setViewMode('CALENDAR')} 
-          className={`p-2 rounded transition-all ${viewMode === 'CALENDAR' ? 'bg-white shadow text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
-          title="Xem lịch"
-        >
+        <button onClick={() => setViewMode('CALENDAR')} className={`p-2 rounded-lg ${viewMode === 'CALENDAR' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-400'}`}>
           <Calendar size={18} />
         </button>
       </div>
-
     </div>    
     );
 };

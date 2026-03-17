@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { Moon, Sun, LogOut } from 'lucide-react';
 
-const SettingsPopover = ({ isOpen, onClose, theme, setTheme, onLogout }) => {
+const SettingsPopover = ({ isOpen, onClose, theme, setTheme, onLogout, isCollapsed }) => {
   const popoverRef = useRef(null);
-
+  
   // Logic tự đóng khi click ra ngoài
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -20,7 +20,13 @@ const SettingsPopover = ({ isOpen, onClose, theme, setTheme, onLogout }) => {
   return (
     <div 
       ref={popoverRef}
-      className="absolute bottom-16 left-4 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 p-2 z-[100] animate-in fade-in slide-in-from-bottom-2 duration-200"
+      className={`
+absolute z-[100] w-56 bg-white rounded-2xl shadow-xl border border-gray-100 p-2
+transition-all duration-200 animate-in fade-in slide-in-from-bottom-2
+${isCollapsed 
+  ? 'left-full ml-2 bottom-4' 
+  : 'right-0 bottom-14'}
+`}
     >
       <div className="flex flex-col gap-1">
         {/* Nút gạt theme tham khảo từ ThemeToggleButton.jsx của bạn */}
@@ -46,7 +52,13 @@ const SettingsPopover = ({ isOpen, onClose, theme, setTheme, onLogout }) => {
       </div>
 
       {/* Mũi tên trỏ xuống nút Setting */}
-      <div className="absolute -bottom-2 left-6 w-4 h-4 bg-white border-r border-b border-gray-100 rotate-45"></div>
+      <div className={`
+absolute w-3 h-3 bg-white rotate-45 border-gray-100
+${isCollapsed 
+  ? '-left-1.5 bottom-6 border-l border-b'
+  : '-bottom-1.5 right-4 border-r border-b'
+}
+`}></div>
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import React from "react";
 import { Clock, CheckCircle, Tag, MoreVertical } from 'lucide-react';
 
-const Taskcard = ({ task }) => {
+const Taskcard = ({ task, onClick }) => {
   const PRIORITY_MAP = {
     HIGH: { bg: "bg-red-50", text: "text-red-600", border: "border-red-100", dot: "bg-red-500" },
     MEDIUM: { bg: "bg-amber-50", text: "text-amber-600", border: "border-amber-100", dot: "bg-amber-500" },
@@ -11,7 +11,7 @@ const Taskcard = ({ task }) => {
   const currentStyle = PRIORITY_MAP[task.priority] || PRIORITY_MAP.LOW;
 
   return (
-    <div className="group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 cursor-pointer relative overflow-hidden">
+    <div onClick={() => onClick(task)} className="group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 cursor-pointer relative overflow-hidden">
       {/* Thanh màu chỉ thị trạng thái Priority ở cạnh trái */}
       <div className={`absolute left-0 top-0 h-full w-1 ${currentStyle.dot}`}></div>
 

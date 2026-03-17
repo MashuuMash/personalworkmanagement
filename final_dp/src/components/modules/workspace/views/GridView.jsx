@@ -1,16 +1,20 @@
 import React from "react";
-import Taskcard from '../Taskcard'
+import Taskcard from "../../task/Taskcard"
 
-const GridView = ({tasks}) => {
-    return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-            {tasks.map((task) => (
-                <div key={task.id} className="h-full">
-                    <Taskcard task={task} />
-                </div>
-            ))}
-        </div>
-    );
+const GridView = ({ tasks, onTaskClick }) => {
+
+  return (
+    <div className="grid grid-cols-4 gap-6">
+
+      {tasks.map(task => (
+        <Taskcard
+          key={task.id}
+          task={task}
+          onClick={onTaskClick}
+        />
+      ))}
+
+    </div>
+  )
 }
-
-export default GridView;
+export default GridView
