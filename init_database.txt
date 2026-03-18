@@ -1,0 +1,305 @@
+Vào compass tạo DB với collection users 
+Chạy toàn bộ script bên dưới 
+===========================================
+
+
+
+// ===============================
+// PERSONAL WORK MANAGEMENT DB INIT
+// Run inside MongoDB Compass mongosh
+// ===============================
+
+// Clear existing data
+db.users.deleteMany({})
+db.user_settings.deleteMany({})
+db.categories.deleteMany({})
+db.tags.deleteMany({})
+db.tasks.deleteMany({})
+db.task_tags.deleteMany({})
+db.task_history.deleteMany({})
+db.statistics.deleteMany({})
+
+
+// ===============================
+// USERS
+// ===============================
+
+db.users.insertMany([
+{
+  _id: 1,
+  username: "alice",
+  email: "alice@example.com",
+  password_hash: "hashed_password_1",
+  avatar: "avatar1.png",
+  created_at: new Date("2026-01-10"),
+  last_login: new Date("2026-03-01"),
+  status: "ACTIVE"
+},
+{
+  _id: 2,
+  username: "bob",
+  email: "bob@example.com",
+  password_hash: "hashed_password_2",
+  avatar: null,
+  created_at: new Date("2026-02-01"),
+  last_login: null,
+  status: "ACTIVE"
+}
+])
+
+
+// ===============================
+// USER SETTINGS
+// ===============================
+
+db.user_settings.insertMany([
+{
+  user_id: 1,
+  default_sort: "DEADLINE",
+  default_view: "LIST",
+  reminder_minutes: 30,
+  theme: "LIGHT",
+  language: "vi"
+},
+{
+  user_id: 2,
+  default_sort: "PRIORITY",
+  default_view: "CALENDAR",
+  reminder_minutes: 60,
+  theme: "DARK",
+  language: "en"
+}
+])
+
+
+// ===============================
+// CATEGORIES
+// ===============================
+
+db.categories.insertMany([
+{
+  _id: 1,
+  user_id: 1,
+  name: "Work",
+  color: "blue",
+  created_at: new Date()
+},
+{
+  _id: 2,
+  user_id: 1,
+  name: "Study",
+  color: "green",
+  created_at: new Date()
+},
+{
+  _id: 3,
+  user_id: 2,
+  name: "Personal",
+  color: "purple",
+  created_at: new Date()
+}
+])
+
+
+// ===============================
+// TAGS
+// ===============================
+
+db.tags.insertMany([
+{
+  _id: 1,
+  user_id: 1,
+  name: "Important",
+  created_at: new Date()
+},
+{
+  _id: 2,
+  user_id: 1,
+  name: "Urgent",
+  created_at: new Date()
+},
+{
+  _id: 3,
+  user_id: 2,
+  name: "Weekend",
+  created_at: new Date()
+}
+])
+
+
+// ===============================
+// TASKS (with SUBTASK support)
+// ===============================
+
+db.tasks.insertMany([
+
+{
+  _id: 1,
+  user_id: 1,
+  category_id: 1,
+  parent_task_id: null,
+  title: "Finish project report",
+  description: "Complete final documentation",
+  deadline: new Date("2026-04-10"),
+  priority: "HIGH",
+  status: "IN_PROGRESS",
+  created_at: new Date(),
+  updated_at: new Date(),
+  completed_at: null
+},
+
+{
+  _id: 2,
+  user_id: 1,
+  category_id: 2,
+  parent_task_id: null,
+  title: "Study Design Patterns",
+  description: "Prepare for exam",
+  deadline: new Date("2026-04-05"),
+  priority: "MEDIUM",
+  status: "TODO",
+  created_at: new Date(),
+  updated_at: new Date(),
+  completed_at: null
+},
+
+{
+  _id: 3,
+  user_id: 2,
+  category_id: 3,
+  parent_task_id: null,
+  title: "Buy groceries",
+  description: "Milk, bread, eggs",
+  deadline: new Date("2026-04-02"),
+  priority: "LOW",
+  status: "TODO",
+  created_at: new Date(),
+  updated_at: new Date(),
+  completed_at: null
+},
+
+// Subtasks
+
+{
+  _id: 4,
+  user_id: 1,
+  category_id: 1,
+  parent_task_id: 1,
+  title: "Collect references",
+  description: "Find research sources",
+  deadline: new Date("2026-04-03"),
+  priority: "MEDIUM",
+  status: "TODO",
+  created_at: new Date(),
+  updated_at: new Date(),
+  completed_at: null
+},
+
+{
+  _id: 5,
+  user_id: 1,
+  category_id: 1,
+  parent_task_id: 1,
+  title: "Write introduction",
+  description: "Draft introduction",
+  deadline: new Date("2026-04-05"),
+  priority: "HIGH",
+  status: "TODO",
+  created_at: new Date(),
+  updated_at: new Date(),
+  completed_at: null
+},
+
+{
+  _id: 6,
+  user_id: 1,
+  category_id: 1,
+  parent_task_id: 1,
+  title: "Format document",
+  description: "Apply formatting",
+  deadline: new Date("2026-04-09"),
+  priority: "LOW",
+  status: "TODO",
+  created_at: new Date(),
+  updated_at: new Date(),
+  completed_at: null
+}
+
+])
+
+
+// ===============================
+// TASK TAG RELATION
+// ===============================
+
+db.task_tags.insertMany([
+{ task_id: 1, tag_id: 1 },
+{ task_id: 1, tag_id: 2 },
+{ task_id: 2, tag_id: 1 },
+{ task_id: 3, tag_id: 3 }
+])
+
+
+// ===============================
+// TASK HISTORY
+// ===============================
+
+db.task_history.insertMany([
+{
+  _id: 1,
+  task_id: 1,
+  action: "CREATE",
+  old_status: null,
+  new_status: "TODO",
+  changed_at: new Date("2026-03-01")
+},
+{
+  _id: 2,
+  task_id: 1,
+  action: "STATUS_CHANGE",
+  old_status: "TODO",
+  new_status: "IN_PROGRESS",
+  changed_at: new Date("2026-03-10")
+}
+])
+
+
+// ===============================
+// STATISTICS
+// ===============================
+
+db.statistics.insertMany([
+{
+  user_id: 1,
+  total_tasks: 5,
+  completed_tasks: 0,
+  in_progress_tasks: 1,
+  overdue_tasks: 0,
+  last_updated: new Date()
+},
+{
+  user_id: 2,
+  total_tasks: 1,
+  completed_tasks: 0,
+  in_progress_tasks: 0,
+  overdue_tasks: 0,
+  last_updated: new Date()
+}
+])
+
+
+// ===============================
+// INDEXES
+// ===============================
+
+db.tasks.createIndex({ user_id: 1 })
+db.tasks.createIndex({ parent_task_id: 1 })
+db.tasks.createIndex({ deadline: 1 })
+db.tasks.createIndex({ status: 1 })
+
+db.categories.createIndex({ user_id: 1 })
+db.tags.createIndex({ user_id: 1 })
+
+db.task_history.createIndex({ task_id: 1 })
+
+print("Database initialized successfully.")
