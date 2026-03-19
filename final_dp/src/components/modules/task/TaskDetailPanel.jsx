@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { 
   X, Trash2, CheckCircle, Clock, Tag, 
   ChevronRight, ListTodo, History, AlertCircle,
@@ -7,7 +7,7 @@ import {
 
 const TaskDetailPanel = ({ task, onClose }) => {
   if (!task) return null;
-
+  const [history, setHistory] = useState([]);
   // Hệ thống màu sắc đồng bộ với Taskcard và TaskModal
   const PRIORITY_MAP = {
     HIGH: { bg: "bg-red-50", text: "text-red-600", border: "border-red-100", dot: "bg-red-500" },
@@ -16,6 +16,28 @@ const TaskDetailPanel = ({ task, onClose }) => {
   };
 
   const style = PRIORITY_MAP[task.priority] || PRIORITY_MAP.LOW;
+  
+  const formatDate = (dateString) => {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    return date.toLocaleDateString('vi-VN'); // Trả về dạng 10/04/2026
+};
+  useEffect(() => {
+        if (task && task.id) {
+            fetch(`http://localhost:8080/api/tasks/${task.id}/history`)
+                .then(res => res.json())
+                .then(data => setHistory(data))
+                .catch(err => console.error("Lỗi lấy lịch sử:", err));
+        }
+    }, [task]);
+  const [subtasks, setSubtasks] = useState([]);
+  useEffect(() => {
+    if (task?.id) {
+        fetch(`http://localhost:8080/api/tasks/${task.id}/subtasks`)
+            .then(res => res.json())
+            .then(data => setSubtasks(data));
+    }
+}, [task.id]);
 
   return (
     <div className="fixed right-0 top-0 w-[420px] h-full bg-white border-l border-gray-200 shadow-2xl z-[100] flex flex-col animate-in slide-in-from-right duration-300">
@@ -88,7 +110,7 @@ const TaskDetailPanel = ({ task, onClose }) => {
                 <Calendar size={40} />
              </div>
              <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">Hạn chót</p>
-             <p className="text-sm font-bold">{task.deadline || "Chưa đặt"}</p>
+             <p className="text-sm font-bold">{formatDate(task.deadline) || "Chưa đặt"}</p>
           </div>
         </div>
 
@@ -103,33 +125,41 @@ const TaskDetailPanel = ({ task, onClose }) => {
         </div>
 
         {/* Composite Pattern Section (Subtasks) */}
-        <div className="space-y-4">
-          <div className="flex justify-between items-center">
-            <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
-              <ListTodo size={14} className="text-blue-500" /> Công việc con
-            </h4>
-            <span className="text-[10px] font-bold bg-gray-100 px-2 py-0.5 rounded-full text-gray-400">0 tasks</span>
-          </div>
-          <div className="border-2 border-dashed border-gray-100 rounded-3xl p-8 flex flex-col items-center justify-center bg-gray-50/20">
-             <div className="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mb-3">
-                <Plus size={20} className="text-gray-300" />
-             </div>
-             <span className="text-[11px] font-bold text-gray-400">Sử dụng Composite Pattern để thêm Subtask</span>
-          </div>
-        </div>
+        <div className="space-y-2">
+  {subtasks.length > 0 ? (
+    subtasks.map(sub => (
+      <div key={sub.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-2xl border border-gray-100">
+        <input type="checkbox" checked={sub.status === 'DONE'} readOnly className="rounded-full" />
+        <span className={`text-sm ${sub.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-700'}`}>
+          {sub.title}
+        </span>
+      </div>
+    ))
+  ) : (
+    <div className="text-center p-6 bg-gray-50/50 rounded-3xl border-2 border-dashed border-gray-100">
+      <p className="text-[11px] font-bold text-gray-400">Chưa có công việc con nào</p>
+    </div>
+  )}
+</div>
 
         {/* Observer Pattern Section (History Log) */}
-        <div className="space-y-4 pb-4">
-          <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
-            <History size={14} className="text-blue-500" /> Lịch sử hoạt động
-          </h4>
-          <div className="space-y-5 border-l-2 border-blue-50 ml-2 pl-6">
-            <div className="relative">
-              <div className="absolute -left-[31px] top-0 w-2.5 h-2.5 rounded-full bg-blue-500 ring-4 ring-blue-50"></div>
-              <p className="text-xs font-bold text-gray-700">Công việc được tạo</p>
-              <p className="text-[10px] text-gray-400 mt-1 font-medium">17/03/2026 - Hệ thống tự động ghi nhận</p>
+        <div className="history-section">
+            <h3 className="font-bold mb-4">LỊCH SỬ HOẠT ĐỘNG</h3>
+            <div className="space-y-4">
+                {history.map((item) => (
+                    <div key={item.id} className="flex items-start gap-3">
+                        <div className="w-2 h-2 mt-2 rounded-full bg-blue-500"></div>
+                        <div>
+                            <p className="text-sm font-medium">
+                                {item.action === 'CREATE' ? 'Công việc được tạo' : `Đổi trạng thái: ${item.oldStatus} → ${item.newStatus}`}
+                            </p>
+                            <p className="text-xs text-gray-400">
+                                {new Date(item.changedAt).toLocaleString('vi-VN')}
+                            </p>
+                        </div>
+                    </div>
+                ))}
             </div>
-          </div>
         </div>
       </div>
 
@@ -156,5 +186,6 @@ const Plus = ({ size, className }) => (
     <line x1="5" y1="12" x2="19" y2="12"></line>
   </svg>
 );
+
 
 export default TaskDetailPanel;

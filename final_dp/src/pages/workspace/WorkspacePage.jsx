@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Sidebar from "../../components/modules/workspace/Sidebar";
 import Toolbar from "../../components/modules/workspace/Toolbar";
 import GridView from "../../components/modules/workspace/views/GridView";
@@ -9,13 +9,7 @@ import TaskDetailPanel from "../../components/modules/task/TaskDetailPanel";
 import FilterPanel from "../../components/modules/workspace/FilterPanel"; // Import FilterPanel
 import CategoryModal from "../../components/modules/workspace/CategoryModal";
 
-const MOCK_TASKS = [
-    { id: 1, title: "Thiết kế UI Dashboard", priority: "HIGH", deadline: "12/02/2026", status: "TODO", category: "Design", tags: ["UI", "Web"], description: "Thiết kế giao diện chính cho người dùng." },
-    { id: 2, title: "Học ReactJS cơ bản", priority: "MEDIUM", deadline: "14/02/2026", status: "DOING", category: "Study", tags: ["Frontend"], description: "Hoàn thành khóa học React trên Coursera." },
-];
-
 const WorkspacePage = () => {
-    const [tasks, setTasks] = useState(MOCK_TASKS);
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [viewMode, setViewMode] = useState('GRID');
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -24,24 +18,55 @@ const WorkspacePage = () => {
     const [selectedTask, setSelectedTask] = useState(null);
     const [activeFilter, setActiveFilter] = useState('ALL');
     const [filters, setFilters] = useState({});
-    const getFilteredTasks = () => {
-        if (activeFilter === 'ALL') return tasks;
-        if (activeFilter === 'IMPORTANT') return tasks.filter(t => t.priority === 'HIGH');
-        if (activeFilter === 'TODAY') {
-            // Giả lập logic hôm nay dựa trên ngày 12/02/2026 trong Mock Data của bạn
-            return tasks.filter(t => t.deadline === "12/02/2026");
-        }
-        if (activeFilter.startsWith('CAT_')) {
-            const categoryName = activeFilter.replace('CAT_', '');
-            return tasks.filter(t => t.category === categoryName);
-        }
-        return tasks;
-    };
+    const [tasks, setTasks] = useState([]);
+    useEffect(() => {
+        const fetchTasks = async () => {
+            try {
+                // Gọi đến API test cho Alice mà bạn vừa chạy thành công
+                const response = await fetch("http://localhost:8080/api/tasks/test-alice");
+                if (!response.ok) {
+                    throw new Error("Không thể kết nối đến server");
+                }
+                const data = await response.json();
+                
+                // Cập nhật mảng tasks bằng dữ liệu từ MongoDB
+                setTasks(data); 
+            } catch (error) {
+                console.error("Lỗi khi lấy dữ liệu:", error);
+            }
+        };
+
+        fetchTasks();
+    }, []);
+
+    const FilterStrategies = {
+    ALL: (tasks) => tasks,
+    IMPORTANT: (tasks) => tasks.filter(t => t.priority === 'HIGH'),
+    TODAY: (tasks) => {
+        const today = new Date().toLocaleDateString('vi-VN');
+        return tasks.filter(t => new Date(t.deadline).toLocaleDateString('vi-VN') === today);
+    },
+    COMPLETED: (tasks) => tasks.filter(t => t.status === 'DONE'),
+    // Strategy cho Category
+    CATEGORY: (tasks, categoryName) => tasks.filter(t => t.category === categoryName)
+};
+
+const getFilteredTasks = () => {
+    if (activeFilter.startsWith('CAT_')) {
+        const catName = activeFilter.replace('CAT_', '');
+        return FilterStrategies.CATEGORY(tasks, catName);
+    }
+
+    const strategy = FilterStrategies[activeFilter] || FilterStrategies.ALL;
+    return strategy(tasks);
+};
+
     const [categories, setCategories] = useState([
     { id: 1, name: "Học tập", color: "bg-blue-400", count: 5 },
     { id: 2, name: "Dự án", color: "bg-purple-400", count: 2 },
     { id: 3, name: "Cá nhân", color: "bg-green-400", count: 8 }
 ]);
+
     const displayTasks = getFilteredTasks();
     const handleAddCategory = (cat) => {
     const newCat = {
@@ -66,7 +91,40 @@ const WorkspacePage = () => {
         LIST: <ListView tasks={tasks} />,
         CALENDAR: <CalendarView tasks={tasks}/>
     };
+    const handleMoveToNextStep = async (taskId) => {
+    try {
+        const response = await fetch(`http://localhost:8080/api/tasks/${taskId}/next`, {
+            method: 'PUT'
+        });
+        if (response.ok) {
+            const updatedTask = await response.json();
+            // Cập nhật lại state tasks để giao diện thay đổi ngay lập tức
+            setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t));
+            setSelectedTask(updatedTask); // Cập nhật panel chi tiết
+        }
+    } catch (error) {
+        console.error("Lỗi khi chuyển trạng thái:", error);
+    }
+};
+const handleImportExcel = async (file) => {
+        const formData = new FormData();
+        formData.append("file", file);
 
+        try {
+            const response = await fetch("http://localhost:8080/api/tasks/import", {
+                method: "POST",
+                body: formData
+            });
+            if (response.ok) {
+                const newTasks = await response.json();
+                // 2. Cập nhật danh sách Task ngay lập tức
+                setTasks(prev => [...prev, ...newTasks]); 
+                alert("Nhập dữ liệu thành công!");
+            }
+        } catch (error) {
+            console.error("Lỗi Adapter khi import:", error);
+        }
+    };
     return (
         <div className="flex h-screen bg-gray-100">
             <Sidebar
@@ -85,6 +143,7 @@ const WorkspacePage = () => {
                     setViewMode={setViewMode}
                     onSearch={(k) => console.log(k)}
                     onOpenFilter={() => setIsFilterOpen(true)} // Truyền hàm mở Filter
+                    onImportData={handleImportExcel}
                 />
 
                 <div className="flex-1 p-6 overflow-y-auto">
@@ -109,6 +168,7 @@ const WorkspacePage = () => {
             <TaskDetailPanel
                 task={selectedTask}
                 onClose={() => setSelectedTask(null)}
+                onComplete={() => handleMoveToNextStep(selectedTask.id)}
             />
             <CategoryModal 
                 isOpen={isCatModalOpen} 

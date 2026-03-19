@@ -1,14 +1,20 @@
-import React, { useState } from "react"; // Thêm useState ở đây
+import React, { useState, useRef } from "react"; // Thêm useState ở đây
 import { 
   Search, Filter, LayoutGrid, List, Calendar, 
   Upload, Download, FileJson, FileSpreadsheet 
 } from 'lucide-react';
 import FilterPanel from "./FilterPanel"; // Import trực tiếp vào đây
 
-const Toolbar = ({ viewMode, setViewMode, onSearch }) => {
+const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData }) => {
     // Tự quản lý trạng thái đóng mở Filter tại đây
     const [isFilterOpen, setIsFilterOpen] = useState(false);
-
+    const fileInputRef = useRef(null);
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file && onImportData) {
+            onImportData(file); // 4. Gửi file lên cho WorkspacePage xử lý
+        }
+    }
     return (
     <div className="flex justify-between items-center p-4 bg-white border-b border-gray-200">
       <div className="flex items-center gap-3 w-1/2">
@@ -42,11 +48,17 @@ const Toolbar = ({ viewMode, setViewMode, onSearch }) => {
           <button 
             title="Nhập từ Excel/CSV (Adapter Pattern)"
             className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all"
-            onClick={() => console.log("Kích hoạt Adapter: Nhập file")}
+            onClick={() => fileInputRef.current.click()}
           >
             <Upload size={18} />
           </button>
-          
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            onChange={handleFileChange} 
+            className="hidden" 
+            accept=".xlsx, .xls, .csv" 
+          />
           <button 
             title="Xuất ra CSV (Factory Method)"
             className="p-2 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all"
