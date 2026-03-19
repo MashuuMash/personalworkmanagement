@@ -11,6 +11,7 @@ export default function ThemeToggleButton({ theme, setTheme }) {
       shadow-md
       hover:scale-105
       transition-all duration-300
+      z-50
       "
     >
       {theme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}
