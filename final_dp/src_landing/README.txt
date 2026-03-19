@@ -1,1 +1,0 @@
-Nhớ check vite config với package lock để xem phiên bản nha
