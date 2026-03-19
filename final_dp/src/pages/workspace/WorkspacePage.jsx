@@ -20,10 +20,29 @@ const WorkspacePage = () => {
     const [filters, setFilters] = useState({});
     const [tasks, setTasks] = useState([]);
     useEffect(() => {
+        const checkAuth = async () => {
+            try {
+                const res = await fetch("http://localhost:8080/api/me", {
+                    method: "GET",
+                    credentials: "include",
+                });
+                if (!res.ok) {
+                    window.location.href = "/";
+                }
+            } catch (err) {
+                window.location.href = "/";
+            }
+        };
+        checkAuth();
+
         const fetchTasks = async () => {
             try {
                 // Gọi đến API test cho Alice mà bạn vừa chạy thành công
-                const response = await fetch("http://localhost:8080/api/tasks/test-alice");
+                const response = await fetch("http://localhost:8080/api/tasks/test-alice", { credentials: 'include' });
+                if (response.status === 401) {
+                    window.location.href = "/";
+                    return;
+                }
                 if (!response.ok) {
                     throw new Error("Không thể kết nối đến server");
                 }
@@ -94,7 +113,8 @@ const getFilteredTasks = () => {
     const handleMoveToNextStep = async (taskId) => {
     try {
         const response = await fetch(`http://localhost:8080/api/tasks/${taskId}/next`, {
-            method: 'PUT'
+            method: 'PUT',
+            credentials: 'include',
         });
         if (response.ok) {
             const updatedTask = await response.json();
@@ -112,8 +132,7 @@ const handleImportExcel = async (file) => {
 
         try {
             const response = await fetch("http://localhost:8080/api/tasks/import", {
-                method: "POST",
-                body: formData
+                method: "POST",                credentials: 'include',                body: formData
             });
             if (response.ok) {
                 const newTasks = await response.json();

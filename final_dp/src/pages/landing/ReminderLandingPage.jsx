@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { User, ListChecks, CalendarClock, BarChart3, Tags, Cloud } from "lucide-react";
 
 export default function ReminderLandingPage() {
   const [active, setActive] = useState(0);
+  const navigate = useNavigate();
 
   const highlights = [
     {
@@ -60,7 +62,7 @@ export default function ReminderLandingPage() {
         </p>
 
         <div className="mt-10 flex justify-center">
-          <button className="bg-blue-600 text-white px-10 py-3 rounded-xl hover:bg-blue-700 transition">
+          <button onClick={() => navigate('/login')} className="bg-blue-600 text-white px-10 py-3 rounded-xl hover:bg-blue-700 transition">
             Đăng nhập
           </button>
         </div>
@@ -97,7 +99,7 @@ export default function ReminderLandingPage() {
         <h3 className="text-3xl font-semibold mb-4">
           Bắt đầu quản lý công việc của bạn ngay hôm nay
         </h3>
-        <button className="bg-white text-blue-600 px-10 py-3 rounded-xl font-medium hover:bg-gray-100 transition">
+        <button onClick={() => navigate('/login')} className="bg-white text-blue-600 px-10 py-3 rounded-xl font-medium hover:bg-gray-100 transition">
           Đăng nhập
         </button>
       </section>

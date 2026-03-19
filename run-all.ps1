@@ -1,5 +1,18 @@
-# Run both backend and frontend concurrently in separate windows
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+# Run multiple services concurrently in separate windows
+param (
+    [Parameter(Mandatory=$false)]
+    [string]$root = (Split-Path -Parent $MyInvocation.MyCommand.Path)
+)
 
-Start-Process powershell -ArgumentList "-NoExit", "cd `"$root\final_backend`"; .\\mvnw.cmd spring-boot:run" 
-Start-Process powershell -ArgumentList "-NoExit", "cd `"$root\final_dp`"; npm run dev"
+# Khai báo danh sách service: mỗi service gồm thư mục con và lệnh chạy
+$services = @(
+    @{ Path = "$root\final_backend"; Command = ".\mvnw.cmd spring-boot:run" },
+    @{ Path = "$root\final_dp";      Command = "npm run dev" }
+)
+
+foreach ($svc in $services) {
+    $path = $svc.Path
+    $cmd  = $svc.Command
+    Start-Process powershell -ArgumentList "-NoExit", "Set-Location `"$path`"; $cmd"
+}
+

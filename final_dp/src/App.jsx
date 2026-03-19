@@ -10,12 +10,10 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* Auth flow */}
-        <Route path="/" element={<AuthPage />} />
+        {/* Landing and auth flow */}
+        <Route path="/" element={<ReminderLandingPage />} />
+        <Route path="/login" element={<AuthPage />} />
         <Route path="/home" element={<HomePage />} />
-
-        {/* Reminder app */}
-        <Route path="/reminder" element={<ReminderLandingPage />} />
 
         {/* Workspace system */}
         <Route path="/workspace" element={<WorkspacePage />} />
