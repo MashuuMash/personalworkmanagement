@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/modules/workspace/Sidebar";
 import Toolbar from "../../components/modules/workspace/Toolbar";
 import GridView from "../../components/modules/workspace/views/GridView";
@@ -10,6 +11,7 @@ import FilterPanel from "../../components/modules/workspace/FilterPanel"; // Imp
 import CategoryModal from "../../components/modules/workspace/CategoryModal";
 
 const WorkspacePage = () => {
+    const navigate = useNavigate();
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [viewMode, setViewMode] = useState('GRID');
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -19,25 +21,55 @@ const WorkspacePage = () => {
     const [activeFilter, setActiveFilter] = useState('ALL');
     const [filters, setFilters] = useState({});
     const [tasks, setTasks] = useState([]);
+
+    const handleLogout = async () => {
+        try {
+            await fetch("/api/logout", {
+                method: "POST",
+                credentials: "include",
+            });
+        } catch (error) {
+            console.error("Logout error", error);
+        }
+        navigate("/");
+    };
+
     useEffect(() => {
+        const checkAuth = async () => {
+            try {
+                const res = await fetch("/api/me", {
+                    method: "GET",
+                    credentials: "include",
+                });
+                if (!res.ok) {
+                    navigate("/");
+                    return;
+                }
+            } catch (err) {
+                navigate("/");
+            }
+        };
+        checkAuth();
+
         const fetchTasks = async () => {
             try {
-                // Gọi đến API test cho Alice mà bạn vừa chạy thành công
-                const response = await fetch("http://localhost:8080/api/tasks/test-alice");
+                const response = await fetch("/api/tasks/test-alice", { credentials: 'include' });
+                if (response.status === 401) {
+                    navigate("/");
+                    return;
+                }
                 if (!response.ok) {
                     throw new Error("Không thể kết nối đến server");
                 }
                 const data = await response.json();
-                
-                // Cập nhật mảng tasks bằng dữ liệu từ MongoDB
-                setTasks(data); 
+                setTasks(data);
             } catch (error) {
                 console.error("Lỗi khi lấy dữ liệu:", error);
             }
         };
 
         fetchTasks();
-    }, []);
+    }, [navigate]);
 
     const FilterStrategies = {
     ALL: (tasks) => tasks,
@@ -94,7 +126,8 @@ const getFilteredTasks = () => {
     const handleMoveToNextStep = async (taskId) => {
     try {
         const response = await fetch(`http://localhost:8080/api/tasks/${taskId}/next`, {
-            method: 'PUT'
+            method: 'PUT',
+            credentials: 'include',
         });
         if (response.ok) {
             const updatedTask = await response.json();
@@ -112,8 +145,7 @@ const handleImportExcel = async (file) => {
 
         try {
             const response = await fetch("http://localhost:8080/api/tasks/import", {
-                method: "POST",
-                body: formData
+                method: "POST",                credentials: 'include',                body: formData
             });
             if (response.ok) {
                 const newTasks = await response.json();
@@ -135,6 +167,7 @@ const handleImportExcel = async (file) => {
                 onFilterChange={setActiveFilter} // Truyền hàm đổi bộ lọc
                 categories={categories} // Dùng state thay vì biến cứng trong Sidebar
                 onOpenCategoryModal={() => setIsCatModalOpen(true)}
+                onLogout={handleLogout}
             />
 
             <main className="flex-1 flex flex-col h-full overflow-hidden bg-gray-50">

@@ -1,19 +1,23 @@
 package com.nhomttk.personalworkmanagement.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.nhomttk.personalworkmanagement.dto.RegisterRequest;
 import com.nhomttk.personalworkmanagement.model.User;
+import com.nhomttk.personalworkmanagement.repository.UserRepository;
 
 @Service
 public class RegisterService {
 
-    private final UserStore userStore;
+    private final UserRepository userRepository;
+    private final BCryptPasswordEncoder encoder;
 
     @Autowired
-    public RegisterService(UserStore userStore) {
-        this.userStore = userStore;
+    public RegisterService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+        this.encoder = new BCryptPasswordEncoder();
     }
 
     public boolean register(RegisterRequest request) {
@@ -21,13 +25,13 @@ public class RegisterService {
             return false;
         }
 
-        if (userStore.existsByEmail(request.getEmail())) {
+        if (userRepository.existsByEmail(request.getEmail().toLowerCase())) {
             return false;
         }
 
-        String hashedPassword = userStore.hashPassword(request.getPassword());
-        User user = new User(request.getFullName(), request.getEmail(), hashedPassword);
-        userStore.save(user);
+        String hashedPassword = encoder.encode(request.getPassword());
+        User user = new User(request.getFullName(), request.getEmail().toLowerCase(), hashedPassword);
+        userRepository.save(user);
         return true;
     }
 }

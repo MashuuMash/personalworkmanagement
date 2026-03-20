@@ -31,6 +31,7 @@ export default function SignInForm({ isSignUp, setMessage, setError, addAlert, n
       const response = await fetch('http://localhost:8080/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
       const data = await response.json();
@@ -42,7 +43,7 @@ export default function SignInForm({ isSignUp, setMessage, setError, addAlert, n
         const successMessage = 'Đăng nhập thành công';
         setMessage(successMessage);
         addAlert({ type: 'success', icon: 'check-circle', label: 'Success', message: successMessage, closable: true });
-        setTimeout(() => navigate('/home'), 2000);
+        setTimeout(() => navigate('/workspace'), 900);
       }
     } catch {
       const msg = 'Lỗi kết nối backend';
