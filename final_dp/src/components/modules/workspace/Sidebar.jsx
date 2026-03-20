@@ -9,7 +9,8 @@ const Sidebar = ({
     onOpenCategoryModal, 
     onFilterChange, 
     activeFilter,
-    categories = [] // Nhận danh sách category từ props
+    categories = [], // Nhận danh sách category từ props
+    onLogout,
 }) => {
     const [isSettingsOpen, setIsSettingsOpen] = useState(false); 
     const [theme, setTheme] = useState('light');
@@ -122,7 +123,7 @@ const Sidebar = ({
                         onClose={() => setIsSettingsOpen(false)} 
                         theme={theme} 
                         setTheme={setTheme}
-                        onLogout={() => console.log("Logout!")}
+                        onLogout={onLogout}
                         isCollapsed={isCollapsed}
                     />
                     <button 
