@@ -26,7 +26,7 @@ import com.nhomttk.personalworkmanagement.service.TaskService;
 
 @RestController
 @RequestMapping("/api/tasks")
-@CrossOrigin(origins = "http://localhost:5173") // Cho phép Frontend (Vite) truy cập
+@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true") // Cho phép Frontend (Vite) truy cập
 public class TaskController {
 
     @Autowired
