@@ -94,7 +94,7 @@ const WorkspacePage = () => {
                 return t.priority === 'HIGH' || (d >= today && d <= nextWeek);
             });
         },
-        CATEGORY: (ts, catName) => ts.filter(t => t.category === catName)
+        CATEGORY: (ts, catId) => ts.filter(t => String(t.categoryId) === String(catId))
     };
 
     const getDisplayTasks = () => {

@@ -22,11 +22,23 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
   }, [editTask, isOpen]);
 
   const handleSubmit = () => {
-    if (!task.title) return;
+    if (!task.title.trim()) {
+      alert('Vui lòng nhập tiêu đề công việc');
+      return;
+    }
+    
+    const submitData = {
+      ...task,
+      title: task.title.trim(),
+      description: task.description.trim(),
+      categoryId: task.categoryId ? parseInt(task.categoryId) : null,
+      deadline: task.deadline || null,
+    };
+    
     if (editTask) {
-      onUpdate(editTask.id, task); // Gọi hàm cập nhật
+      onUpdate(editTask.id, submitData); // Gọi hàm cập nhật
     } else {
-      onAdd(task); // Gọi hàm thêm mới
+      onAdd(submitData); // Gọi hàm thêm mới
     }
     onClose();
   };
@@ -81,8 +93,8 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
               <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Danh mục</label>
               <select 
                 className="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl p-4 text-sm font-bold text-gray-700 outline-none focus:border-blue-500 appearance-none cursor-pointer"
-                value={task.categoryId}
-                onChange={(e) => setTask({...task, categoryId: e.target.value})}
+                value={task.categoryId || ''}
+                onChange={(e) => setTask({...task, categoryId: e.target.value ? parseInt(e.target.value) : null})}
               >
                 <option value="">Phân loại...</option>
                 {categories?.map(cat => (

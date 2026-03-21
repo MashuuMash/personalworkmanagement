@@ -97,8 +97,8 @@ const Sidebar = ({
                         {categories.map(cat => (
                             <div 
                                 key={cat.id} 
-                                onClick={() => onFilterChange(`CAT_${cat.name}`)}
-                                className={`flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer group transition-colors ${activeFilter === `CAT_${cat.name}` ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-50 text-gray-600'}`}
+                                onClick={() => onFilterChange(`CAT_${cat.id}`)}
+                                className={`flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer group transition-colors ${activeFilter === `CAT_${cat.id}` ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-50 text-gray-600'}`}
                             >
                                 <div className="flex items-center gap-3 min-w-0">
                                     <div className={`w-2 h-2 rounded-full flex-shrink-0 ${cat.color}`}></div>

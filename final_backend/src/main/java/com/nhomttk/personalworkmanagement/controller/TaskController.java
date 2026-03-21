@@ -44,7 +44,7 @@ public class TaskController {
 
     // 1. Lấy danh sách Task của tôi
     @GetMapping("/me")
-    public List<Task> getMyTasks(@CookieValue(value ="jwttoken") String token) {
+    public List<Task> getMyTasks(@CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
         return taskService.getTasksByEmail(email);
     }
@@ -64,6 +64,8 @@ public class TaskController {
         task.setDescription(details.getDescription());
         task.setPriority(details.getPriority());
         task.setDeadline(details.getDeadline());
+        task.setCategoryId(details.getCategoryId());
+        task.setStatus(details.getStatus());
         return taskRepository.save(task);
     }
 
@@ -72,10 +74,12 @@ public class TaskController {
     public void deleteTask(@PathVariable Integer id) {
         taskRepository.deleteById(id);
     }
+
     @GetMapping("/{taskId}/history")
     public List<TaskHistory> getTaskHistory(@PathVariable Integer taskId) {
         return taskHistoryRepository.findByTaskIdOrderByChangedAtDesc(taskId);
     }
+
     @PutMapping("/{taskId}/next")
     public Task moveToNext(@PathVariable Integer taskId) {
         try {
@@ -86,14 +90,16 @@ public class TaskController {
             throw new RuntimeException("Lỗi xử lý dữ liệu JSON");
         }
     }
+
     @GetMapping("/{taskId}/subtasks")
     public List<Task> getSubtasks(@PathVariable Integer taskId) {
-    // Tìm các task có parent_task_id trùng với ID của task hiện tại
-    return taskRepository.findByParentId(taskId); 
+        // Tìm các task có parent_task_id trùng với ID của task hiện tại
+        return taskRepository.findByParentId(taskId);
     }
+
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public List<Task> importExcel(@RequestParam("file") MultipartFile file) {   
-    // Gọi đến service để xử lý file
-    return taskService.importTasksFromExcel(file);
-}
+    public List<Task> importExcel(@RequestParam("file") MultipartFile file) {
+        // Gọi đến service để xử lý file
+        return taskService.importTasksFromExcel(file);
+    }
 }

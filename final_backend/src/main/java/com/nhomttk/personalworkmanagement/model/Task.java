@@ -1,4 +1,5 @@
 package com.nhomttk.personalworkmanagement.model;
+
 import java.util.Date;
 import java.util.List;
 
@@ -9,6 +10,7 @@ import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.nhomttk.personalworkmanagement.state.DoneState;
 import com.nhomttk.personalworkmanagement.state.InProgressState;
 import com.nhomttk.personalworkmanagement.state.TaskState;
@@ -16,6 +18,7 @@ import com.nhomttk.personalworkmanagement.state.TodoState;
 
 @Document(collection = "tasks")
 public class Task {
+
     @Id
     private Integer id;
     @Field("user_id")
@@ -26,11 +29,11 @@ public class Task {
     private Integer parentId;
     private String title;
     private String description;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date deadline;
     private String priority;
     private String status;
     private List<String> tags;
-    
 
     public Task() {
     }
@@ -38,7 +41,7 @@ public class Task {
     public String getUserId() {
         return userId;
     }
-    
+
     public Integer getId() {
         return id;
     }
@@ -66,7 +69,6 @@ public class Task {
     public List<String> getTags() {
         return tags;
     }
-    
 
     public Integer getCategoryId() {
         return categoryId;
@@ -79,7 +81,6 @@ public class Task {
     public void setDescription(String description) {
         this.description = description;
     }
-    
 
     public void setCategoryId(Integer categoryId) {
         this.categoryId = categoryId;
@@ -141,7 +142,9 @@ public class Task {
     }
 
     public void nextState() {
-        if (this.taskState == null) applyState();
+        if (this.taskState == null) {
+            applyState();
+        }
         this.taskState.next(this);
         this.status = this.taskState.getStatusName(); // Cập nhật String để lưu vào DB
     }
@@ -149,6 +152,12 @@ public class Task {
     public void setTaskState(TaskState taskState) {
         this.taskState = taskState;
     }
-    public Integer getParentId() { return parentId; }
-    public void setParentId(Integer parentId) { this.parentId = parentId; } 
+
+    public Integer getParentId() {
+        return parentId;
+    }
+
+    public void setParentId(Integer parentId) {
+        this.parentId = parentId;
+    }
 }
