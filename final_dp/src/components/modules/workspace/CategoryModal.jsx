@@ -4,16 +4,50 @@ import { X, FolderPlus, Palette } from 'lucide-react';
 const CategoryModal = ({ isOpen, onClose, onAdd }) => {
   const [name, setName] = useState('');
   const [color, setColor] = useState('bg-blue-400');
+  const [loading, setLoading] = useState(false);
 
   if (!isOpen) return null;
 
   const colorOptions = [
-    { name: 'Blue', class: 'bg-blue-400' },
-    { name: 'Purple', class: 'bg-purple-400' },
-    { name: 'Green', class: 'bg-green-400' },
-    { name: 'Yellow', class: 'bg-yellow-400' },
-    { name: 'Red', class: 'bg-red-400' },
+    { name: 'Blue', class: 'bg-blue-400', value: 'blue' },
+    { name: 'Purple', class: 'bg-purple-400', value: 'purple' },
+    { name: 'Green', class: 'bg-green-400', value: 'green' },
+    { name: 'Yellow', class: 'bg-yellow-400', value: 'yellow' },
+    { name: 'Red', class: 'bg-red-400', value: 'red' },
   ];
+
+  const handleSubmit = async () => {
+    if (!name.trim()) return;
+    
+    setLoading(true);
+    try {
+      const selectedColor = colorOptions.find(c => c.class === color)?.value || 'blue';
+      const response = await fetch('http://localhost:8080/api/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ 
+          name: name.trim(), 
+          color: selectedColor
+        }),
+      });
+      
+      if (response.ok) {
+        const newCategory = await response.json();
+        onAdd(newCategory);
+        setName('');
+        setColor('bg-blue-400');
+        onClose();
+      } else {
+        alert('Lỗi tạo danh mục');
+      }
+    } catch (error) {
+      console.error('Lỗi:', error);
+      alert('Lỗi kết nối');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 flex items-center justify-center z-[10000] pointer-events-none">
@@ -35,6 +69,7 @@ const CategoryModal = ({ isOpen, onClose, onAdd }) => {
               placeholder="Ví dụ: Freelance, Sức khỏe..."
               value={name}
               onChange={(e) => setName(e.target.value)}
+              disabled={loading}
             />
           </div>
 
@@ -46,6 +81,7 @@ const CategoryModal = ({ isOpen, onClose, onAdd }) => {
                   key={c.class}
                   onClick={() => setColor(c.class)}
                   className={`w-8 h-8 rounded-full ${c.class} transition-all ${color === c.class ? 'ring-4 ring-blue-100 scale-125' : 'hover:scale-110'}`}
+                  disabled={loading}
                 />
               ))}
             </div>
@@ -53,17 +89,13 @@ const CategoryModal = ({ isOpen, onClose, onAdd }) => {
         </div>
 
         <div className="flex gap-3 mt-8">
-          <button onClick={onClose} className="flex-1 py-3 text-sm font-bold text-gray-400 hover:text-gray-600">Hủy</button>
+          <button onClick={onClose} className="flex-1 py-3 text-sm font-bold text-gray-400 hover:text-gray-600 disabled:opacity-60" disabled={loading}>Hủy</button>
           <button 
-            onClick={() => {
-              if(!name) return;
-              onAdd({ name, color });
-              setName('');
-              onClose();
-            }}
-            className="flex-[2] py-3 bg-blue-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-100 active:scale-95 transition-all"
+            onClick={handleSubmit}
+            disabled={loading || !name.trim()}
+            className="flex-[2] py-3 bg-blue-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-100 active:scale-95 transition-all disabled:opacity-60"
           >
-            Tạo Danh Mục
+            {loading ? 'Đang tạo...' : 'Tạo Danh Mục'}
           </button>
         </div>
       </div>

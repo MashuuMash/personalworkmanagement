@@ -10,6 +10,14 @@ import TaskDetailPanel from "../../components/modules/task/TaskDetailPanel";
 import FilterPanel from "../../components/modules/workspace/FilterPanel";
 import CategoryModal from "../../components/modules/workspace/CategoryModal";
 
+const colorMap = {
+    'blue': 'bg-blue-400',
+    'purple': 'bg-purple-400',
+    'green': 'bg-green-400',
+    'yellow': 'bg-yellow-400',
+    'red': 'bg-red-400',
+};
+
 const WorkspacePage = () => {
     const navigate = useNavigate();
     const [isCollapsed, setIsCollapsed] = useState(false);
@@ -24,11 +32,7 @@ const WorkspacePage = () => {
     const [filters, setFilters] = useState({}); // Filter gộp từ FilterPanel
     const [tasks, setTasks] = useState([]);
     const [theme, setTheme] = useState('light');
-    const [categories, setCategories] = useState([
-        { id: 1, name: "Học tập", color: "bg-blue-400", count: 0 },
-        { id: 2, name: "Dự án", color: "bg-purple-400", count: 0 },
-        { id: 3, name: "Cá nhân", color: "bg-green-400", count: 0 }
-    ]);
+    const [categories, setCategories] = useState([]);
 
     // 1. Quản lý Theme (Sáng/Tối)
     /*
@@ -58,6 +62,13 @@ const WorkspacePage = () => {
                 if (taskRes.ok) {
                     const data = await taskRes.json();
                     setTasks(data);
+                }
+
+                // Bước 3: Lấy categories
+                const catRes = await fetch("http://localhost:8080/api/categories", { credentials: 'include' });
+                if (catRes.ok) {
+                    const catData = await catRes.json();
+                    setCategories(catData);
                 }
             } catch (error) {
                 console.error("Lỗi khởi tạo:", error);
@@ -165,7 +176,6 @@ const WorkspacePage = () => {
         setTaskToEdit(task); // Đặt task vào slot chờ sửa
         setIsModalOpen(true); // Mở Modal lên
     };
-
     const handleMoveToNextStep = async (taskId) => {
         try {
             const response = await fetch(`http://localhost:8080/api/tasks/${taskId}/next`, {
@@ -181,20 +191,22 @@ const WorkspacePage = () => {
             console.error("Lỗi khi chuyển trạng thái:", error);
         }
     };
-
     const handleLogout = async () => {
         await fetch("http://localhost:8080/api/logout", { method: "POST", credentials: "include" });
         navigate("/");
     };
-
     const displayTasks = getDisplayTasks();
 
+    const categoriesWithColor = categories.map(cat => ({
+        ...cat,
+        color: colorMap[cat.color] || 'bg-blue-400'
+    }));
+
     const ViewStrategies = {
-        GRID: <GridView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categories} />,
+        GRID: <GridView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} />,
         LIST: <ListView tasks={displayTasks} />,
         CALENDAR: <CalendarView tasks={displayTasks} />
     };
-
     return (
         <div className="flex h-screen bg-gray-100 transition-colors duration-300">
             <Sidebar
@@ -206,7 +218,7 @@ const WorkspacePage = () => {
                 }}
                 activeFilter={activeFilter}
                 onFilterChange={setActiveFilter}
-                categories={categories}
+                categories={categoriesWithColor}
                 onOpenCategoryModal={() => setIsCatModalOpen(true)}
                 onLogout={handleLogout}
                 theme={theme}
@@ -235,7 +247,7 @@ const WorkspacePage = () => {
                 onAdd={handleAddTask}
                 editTask={taskToEdit}
                 onUpdate={handleUpdateTask}
-                categories={categories}
+                categories={categoriesWithColor}
             />
 
             <FilterPanel
@@ -256,7 +268,10 @@ const WorkspacePage = () => {
             <CategoryModal
                 isOpen={isCatModalOpen}
                 onClose={() => setIsCatModalOpen(false)}
-                onAdd={(cat) => setCategories([...categories, { ...cat, id: Date.now(), count: 0 }])}
+                onAdd={(cat) => {
+                    setCategories([...categories, cat]);
+                    setIsCatModalOpen(false);
+                }}
             />
         </div>
     );
