@@ -27,7 +27,7 @@ export default function AuthContainer({ setMessage, setError, addAlert, navigate
     >
       {/* Forms */}
       <SignInForm isSignUp={isSignUp} setMessage={setMessage} setError={setError} addAlert={addAlert} navigate={navigate} />
-      <SignUpForm isSignUp={isSignUp} setMessage={setMessage} setError={setError} addAlert={addAlert} navigate={navigate} />
+      <SignUpForm isSignUp={isSignUp} setMessage={setMessage} setError={setError} addAlert={addAlert} setIsSignUp={setIsSignUp} />
 
       {/* Overlay Panel */}
       <OverlayPanel isSignUp={isSignUp} setIsSignUp={setIsSignUp} />
