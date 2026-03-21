@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.nhomttk.personalworkmanagement.model.Task;
 import com.nhomttk.personalworkmanagement.model.TaskHistory;
 import com.nhomttk.personalworkmanagement.repository.TaskHistoryRepository;
@@ -77,8 +78,13 @@ public class TaskController {
     }
     @PutMapping("/{taskId}/next")
     public Task moveToNext(@PathVariable Integer taskId) {
-    // Gọi hàm xử lý State đã kết hợp Observer mà chúng ta vừa viết
-        return taskService.moveTaskToNextStep(taskId);
+        try {
+            return taskService.moveTaskToNextStep(taskId);
+        } catch (JsonProcessingException e) {
+            // Xử lý lỗi tại đây, ví dụ in ra log
+            e.printStackTrace();
+            throw new RuntimeException("Lỗi xử lý dữ liệu JSON");
+        }
     }
     @GetMapping("/{taskId}/subtasks")
     public List<Task> getSubtasks(@PathVariable Integer taskId) {

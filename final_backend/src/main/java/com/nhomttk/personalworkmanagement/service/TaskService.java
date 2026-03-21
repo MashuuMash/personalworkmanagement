@@ -15,11 +15,12 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.nhomttk.personalworkmanagement.adapter.ExcelTaskAdapter;
 import com.nhomttk.personalworkmanagement.model.Task;
 import com.nhomttk.personalworkmanagement.model.User;
-import com.nhomttk.personalworkmanagement.observer.HistoryObserver;
-import com.nhomttk.personalworkmanagement.repository.TaskRepository; // Đảm bảo import đúng model của bạn
+import com.nhomttk.personalworkmanagement.observer.HistoryObserver; // Đảm bảo import đúng model của bạn
+import com.nhomttk.personalworkmanagement.repository.TaskRepository;
 import com.nhomttk.personalworkmanagement.repository.UserRepository;
 
 @Service
@@ -42,10 +43,12 @@ public class TaskService {
 
     // 1. Lấy tất cả Task theo Email (Dùng cho Workspace thực tế)
     public List<Task> getTasksByEmail(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng với email: " + email));
-        return taskRepository.findByUserId(user.getId()); // user.getId() trả về String ObjectId
-    }
+    User user = userRepository.findByEmail(email)
+            .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng"));
+    
+    // Chỉ lấy những task có parentId là null (nghĩa là Task chính)
+    return taskRepository.findByUserIdAndParentIdIsNull(user.getId()); 
+}
 
     // 2. Tạo Task mới từ Object (Dùng cho TaskModal trên Frontend)
     public Task createTask(Task task, String email) {
@@ -68,21 +71,24 @@ public class TaskService {
     }
 
     // 3. Chuyển trạng thái Task (State Pattern kết hợp Observer)
-    public Task moveTaskToNextStep(Integer taskId) {
-        Task task = taskRepository.findById(taskId)
-                    .orElseThrow(() -> new RuntimeException("Không tìm thấy Task ID: " + taskId));
-        
-        String oldStatus = task.getStatus();
-        task.nextState(); // State Pattern xử lý logic chuyển trạng thái [cite: 147]
-        String newStatus = task.getStatus();
+ public Task moveTaskToNextStep(Integer taskId) throws JsonProcessingException {
+    Task task = taskRepository.findById(taskId)
+            .orElseThrow(() -> new RuntimeException("Không tìm thấy công việc!"));
 
-        Task savedTask = taskRepository.save(task);
-
-        // Tự động ghi log vào task_history
-        historyObserver.onTaskAction(savedTask, "UPDATE_STATUS", oldStatus, newStatus);
-
-        return savedTask;
+    // 1. COMPOSITE PATTERN: Kiểm tra Subtasks (Vẫn giữ nguyên logic này)
+    long unfinishedSubtasks = taskRepository.countByParentIdAndStatusNot(taskId, "DONE");
+    if (unfinishedSubtasks > 0) {
+        throw new RuntimeException("Phải hoàn thành " + unfinishedSubtasks + " công việc con trước!");
     }
+
+    // 2. STATE PATTERN: Chuyển trạng thái
+    task.nextState(); 
+
+    // 3. OBSERVER PATTERN: Ghi nhật ký
+    historyObserver.onTaskAction(task, "UPDATE_STATUS", null, task.getStatus());
+
+    return taskRepository.save(task);
+}
 
     // 4. Xóa Task
     public void deleteTask(Integer taskId) {

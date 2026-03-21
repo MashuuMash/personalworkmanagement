@@ -2,13 +2,15 @@ import React, { useState, useEffect } from "react";
 import {
   X, Trash2, CheckCircle, Clock, Tag,
   History, CalendarDays, AlignLeft, Layout,
-  Target, LayoutList, Flag, Subtitles, Edit3
+  Target, LayoutList, Flag, Subtitles, Edit3, Plus, ChevronRight
 } from "lucide-react";
 
 // Thêm onComplete và onDelete vào props
 const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit }) => {
   const [history, setHistory] = useState([]);
   const [subtasks, setSubtasks] = useState([]);
+  const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
+  const [isAddingSubtask, setIsAddingSubtask] = useState(false);
 
   // Hệ thống màu sắc
   const PRIORITY_MAP = {
@@ -44,6 +46,84 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit }) => {
         .catch(err => console.error("Lỗi lấy subtasks:", err));
     }
   }, [task?.id]);
+
+  const handleAddSubtask = async () => {
+    if (!newSubtaskTitle.trim() || !task?.id) return;
+    
+    // Chuẩn bị dữ liệu cho Task con (parentId trỏ về ID của Task cha)
+    const subtaskData = {
+        title: newSubtaskTitle.trim(),
+        parentId: task.id, // ID của Task cha
+        status: 'TODO',
+        priority: 'MEDIUM',
+        categoryId: task.categoryId, // Kế thừa danh mục từ cha
+        userId: task.userId // Kế thừa người sở hữu từ cha
+    };
+
+    try {
+        const res = await fetch(`http://localhost:8080/api/tasks`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(subtaskData),
+            credentials: 'include'
+        });
+        if (res.ok) {
+            const newSub = await res.json();
+            setSubtasks(prev => [...prev, newSub]); // Cập nhật danh sách hiển thị
+            setNewSubtaskTitle(""); // Xóa ô nhập liệu
+            setIsAddingSubtask(false); // Đóng ô nhập liệu
+        } else {
+            const errorData = await res.json();
+            alert(`Lỗi: ${errorData.message || 'Không thể tạo subtask'}`);
+        }
+    } catch (err) {
+        console.error("Lỗi thêm subtask:", err);
+    }
+  };
+
+  // Hàm 2: Check/Uncheck Subtask (Toggle Status)
+  const handleToggleSubtask = async (sub) => {
+    // Chúng ta sẽ gọi API /next để chuyển TODO <-> DONE
+    try {
+        const res = await fetch(`http://localhost:8080/api/tasks/${sub.id}/next`, {
+            method: 'PUT',
+            credentials: 'include'
+        });
+        
+        if (res.ok) {
+            const updatedSub = await res.json();
+            // Cập nhật danh sách subtasks hiện tại để giao diện thay đổi (gạch ngang)
+            const newSubtasks = subtasks.map(s => s.id === sub.id ? updatedSub : s);
+            setSubtasks(newSubtasks);
+            
+            // KIỂM TRA & TỰ ĐỘNG HOÀN THÀNH CHA (Guard & Composite Pattern)
+            const allDone = newSubtasks.every(s => s.status === 'DONE');
+            // Nếu con cuối cùng được check (tất cả DONE), gọi onComplete cho Task cha
+            if (allDone && newSubtasks.length > 0 && task.status !== 'DONE') {
+                alert("Chúc mừng! Tất cả công việc con đã hoàn thành. Đang chuyển trạng thái công việc cha.");
+                onComplete(); // Tự động đẩy task cha lên
+            }
+        }
+    } catch (err) {
+        console.error("Lỗi cập nhật subtask:", err);
+    }
+  };
+
+  // Hàm 3: Xóa Subtask
+  const handleDeleteSubtask = async (subId) => {
+    if(!window.confirm("Bạn có chắc chắn muốn xóa công việc con này?")) return;
+    try {
+        const res = await fetch(`http://localhost:8080/api/tasks/${subId}`, {
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        if (res.ok) {
+            setSubtasks(prev => prev.filter(s => s.id !== subId)); // Cập nhật danh sách hiển thị
+        }
+    } catch (err) {
+        console.error("Lỗi xóa subtask:", err);
+    }
+  };
 
   if (!task) return null;
 
@@ -92,8 +172,8 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit }) => {
               <div
                 key={status}
                 className={`px-4 py-1.5 text-[10px] font-extrabold rounded-xl transition-all ${task.status === status
-                    ? 'bg-white text-blue-600 shadow-sm border border-gray-100'
-                    : 'text-gray-400'
+                  ? 'bg-white text-blue-600 shadow-sm border border-gray-100'
+                  : 'text-gray-400'
                   }`}
               >
                 {status}
@@ -126,27 +206,75 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit }) => {
         </div>
 
         {/* Subtasks */}
-        <div className="space-y-3">
-          <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
-            <Subtitles size={14} className="text-blue-500" /> Công việc con
-          </h4>
-          {subtasks.length > 0 ? (
-            <div className="space-y-2">
-              {subtasks.map(sub => (
-                <div key={sub.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-2xl border border-gray-100">
-                  <div className={`w-2 h-2 rounded-full ${sub.status === 'DONE' ? 'bg-green-500' : 'bg-gray-300'}`} />
-                  <span className={`text-sm ${sub.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-700'}`}>
-                    {sub.title}
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center p-6 bg-gray-50/50 rounded-3xl border-2 border-dashed border-gray-100 text-[11px] font-bold text-gray-400">
-              Chưa có công việc con nào
+        <div className="space-y-4">
+          <div className="flex justify-between items-center mb-1">
+              <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                  <Subtitles size={14} className="text-blue-500" /> CÔNG VIỆC CON
+              </h4>
+              {/* Nút Dấu cộng để mở ô nhập liệu nhanh */}
+              <button 
+                onClick={() => setIsAddingSubtask(!isAddingSubtask)}
+                className={`p-1 hover:bg-blue-50 rounded-lg transition-all ${isAddingSubtask ? 'rotate-45 text-red-500' : 'text-blue-600'}`}
+              >
+                  <Plus size={16} />
+              </button>
+          </div>
+
+          {/* Ô nhập liệu Subtask nhanh */}
+          {isAddingSubtask && (
+            <div className="flex gap-2 mb-4 animate-in slide-in-from-top-2">
+                <input 
+                    className="flex-1 bg-gray-50 border border-gray-100 rounded-xl px-4 py-2 text-sm outline-none focus:border-blue-500"
+                    placeholder="Tên công việc con... (Nhấn Enter để lưu)"
+                    value={newSubtaskTitle}
+                    onChange={(e) => setNewSubtaskTitle(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleAddSubtask()}
+                    autoFocus
+                />
+                <button onClick={handleAddSubtask} className="bg-blue-600 text-white px-4 rounded-xl text-xs font-bold active:scale-95">
+                    <ChevronRight size={16} />
+                </button>
             </div>
           )}
-        </div>
+          
+          {subtasks.length > 0 ? (
+            <div className="space-y-3">
+              {subtasks.map(sub => {
+                const isDone = sub.status === 'DONE';
+                return (
+                  <div key={sub.id} className="group bg-white p-4 rounded-2xl border border-gray-100 flex items-center justify-between shadow-sm hover:border-gray-200 transition-all">
+                    <div className="flex items-center gap-3">
+                        {/* Checkbox */}
+                        <button 
+                            onClick={() => handleToggleSubtask(sub)} // Gọi hàm check/uncheck
+                            className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${isDone ? 'bg-blue-600 border-blue-600' : 'border-gray-200'}`}
+                        >
+                            {isDone && <CheckCircle size={14} className="text-white" />}
+                        </button>
+                        
+                        {/* Tên Subtask có gạch ngang */}
+                        <span className={`text-sm font-medium transition-colors ${isDone ? 'line-through text-gray-400' : 'text-gray-700'}`}>
+                          {sub.title}
+                        </span>
+                    </div>
+
+                    {/* Nút Xóa hiện khi Hover */}
+                    <button 
+                        onClick={() => handleDeleteSubtask(sub.id)} // Gọi hàm xóa
+                        className="p-1 text-gray-300 hover:text-red-500 rounded-lg transition-colors group-hover:opacity-100 opacity-0"
+                    >
+                        <Trash2 size={14} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-center p-6 bg-gray-50 rounded-2xl border border-dashed border-gray-100 text-[11px] font-bold text-gray-400">
+              Chưa có công việc con nào. Nhấn dấu cộng để thêm.
+            </div>
+          )}
+      </div>
 
         {/* History */}
         <div className="space-y-4">
