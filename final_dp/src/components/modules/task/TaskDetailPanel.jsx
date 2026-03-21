@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { 
-  X, Trash2, CheckCircle, Clock, Tag, 
-  ChevronRight, ListTodo, History, AlertCircle,
-  Calendar, AlignLeft, Layout
+import { X, Trash2, CheckCircle, Clock, Tag, ChevronRight, ListTodo, History, AlertCircle, Calendar, AlignLeft, Layout
 } from "lucide-react";
 
-const TaskDetailPanel = ({ task, onClose }) => {
+const TaskDetailPanel = ({ task, onClose, onComplete, onDelete }) => {
   if (!task) return null;
   const [history, setHistory] = useState([]);
+  const [subtasks, setSubtasks] = useState([]);
+
   // Hệ thống màu sắc đồng bộ với Taskcard và TaskModal
   const PRIORITY_MAP = {
     HIGH: { bg: "bg-red-50", text: "text-red-600", border: "border-red-100", dot: "bg-red-500" },
@@ -22,22 +21,27 @@ const TaskDetailPanel = ({ task, onClose }) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('vi-VN'); // Trả về dạng 10/04/2026
 };
-  useEffect(() => {
-        if (task && task.id) {
-            fetch(`http://localhost:8080/api/tasks/${task.id}/history`)
-                .then(res => res.json())
-                .then(data => setHistory(data))
-                .catch(err => console.error("Lỗi lấy lịch sử:", err));
-        }
-    }, [task]);
-  const [subtasks, setSubtasks] = useState([]);
-  useEffect(() => {
-    if (task?.id) {
-        fetch(`http://localhost:8080/api/tasks/${task.id}/subtasks`)
+useEffect(() => {
+    if (task && task.id) {
+        fetch(`http://localhost:8080/api/tasks/${task.id}/history`, { 
+            credentials: 'include' // QUAN TRỌNG: Để hết lỗi 401
+        })
             .then(res => res.json())
-            .then(data => setSubtasks(data));
+            .then(data => setHistory(data))
+            .catch(err => console.error("Lỗi lấy lịch sử:", err));
     }
-}, [task.id]);
+  }, [task]);
+
+useEffect(() => {
+    if (task?.id) {
+        fetch(`http://localhost:8080/api/tasks/${task.id}/subtasks`, { 
+            credentials: 'include' // QUAN TRỌNG: Để hết lỗi 401
+        })
+            .then(res => res.json())
+            .then(data => setSubtasks(data))
+            .catch(err => console.error("Lỗi lấy subtasks:", err));
+    }
+  }, [task.id]);
 
   return (
     <div className="fixed right-0 top-0 w-[420px] h-full bg-white border-l border-gray-200 shadow-2xl z-[100] flex flex-col animate-in slide-in-from-right duration-300">

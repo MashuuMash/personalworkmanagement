@@ -123,6 +123,9 @@ const WorkspacePage = () => {
     };
 
     const handleDeleteTask = async (taskId) => {
+    if (!window.confirm("Bạn có chắc chắn muốn xóa công việc này?")) return;
+
+    try {
         const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
             method: "DELETE",
             credentials: 'include'
@@ -130,8 +133,13 @@ const WorkspacePage = () => {
         if (response.ok) {
             setTasks(tasks.filter(t => t.id !== taskId));
             setSelectedTask(null);
+        } else {
+            alert("Không thể xóa task. Vui lòng thử lại!");
         }
-    };
+    } catch (error) {
+        console.error("Lỗi xóa task:", error);
+    }
+};
 
     const handleMoveToNextStep = async (taskId) => {
         try {
