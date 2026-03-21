@@ -24,7 +24,7 @@ public class Task {
     @Field("user_id")
     private String userId;
     @Field("category_id")
-    private Integer categoryId;
+    private String categoryId;
     @Field("parent_task_id")
     private Integer parentId;
     private String title;
@@ -62,7 +62,7 @@ public class Task {
         return status;
     }
 
-    public Integer getCategory() {
+    public String getCategory() {
         return categoryId;
     }
 
@@ -70,7 +70,7 @@ public class Task {
         return tags;
     }
 
-    public Integer getCategoryId() {
+    public String getCategoryId() {
         return categoryId;
     }
 
@@ -82,7 +82,7 @@ public class Task {
         this.description = description;
     }
 
-    public void setCategoryId(Integer categoryId) {
+    public void setCategoryId(String categoryId) {
         this.categoryId = categoryId;
     }
     @CreatedDate
@@ -111,7 +111,7 @@ public class Task {
         this.status = status;
     }
 
-    public void setCategory(Integer categoryId) {
+    public void setCategory(String categoryId) {
         this.categoryId = categoryId;
     }
 

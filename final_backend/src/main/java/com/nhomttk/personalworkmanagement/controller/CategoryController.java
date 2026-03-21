@@ -36,6 +36,7 @@ public class CategoryController {
     public ResponseEntity<List<Category>> getCategories(@CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
         List<Category> categories = categoryService.getCategoriesByUserId(email);
+        categories.forEach(cat -> cat.setTaskCount(categoryService.getTaskCountByCategory(cat.getId())));
         return ResponseEntity.ok(categories);
     }
 
@@ -74,8 +75,14 @@ public class CategoryController {
 
     // Lấy số lượng task của 1 category
     @GetMapping("/{categoryId}/count")
-    public ResponseEntity<Map<String, Long>> getTaskCount(@PathVariable Integer categoryId) {
+    public ResponseEntity<Map<String, Long>> getTaskCount(@PathVariable String categoryId) {
         long count = categoryService.getTaskCountByCategory(categoryId);
-        return ResponseEntity.ok(Map.of("categoryId", (long) categoryId, "taskCount", count));
+        long catIdLong;
+        try {
+            catIdLong = Long.parseLong(categoryId);
+        } catch (NumberFormatException ex) {
+            catIdLong = -1;
+        }
+        return ResponseEntity.ok(Map.of("categoryId", catIdLong, "taskCount", count));
     }
 }

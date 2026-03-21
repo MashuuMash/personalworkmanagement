@@ -31,7 +31,7 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
       ...task,
       title: task.title.trim(),
       description: task.description.trim(),
-      categoryId: task.categoryId ? parseInt(task.categoryId) : null,
+      categoryId: task.categoryId || null,
       deadline: task.deadline || null,
     };
     
@@ -94,7 +94,7 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
               <select 
                 className="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl p-4 text-sm font-bold text-gray-700 outline-none focus:border-blue-500 appearance-none cursor-pointer"
                 value={task.categoryId || ''}
-                onChange={(e) => setTask({...task, categoryId: e.target.value ? parseInt(e.target.value) : null})}
+                onChange={(e) => setTask({...task, categoryId: e.target.value || null})}
               >
                 <option value="">Phân loại...</option>
                 {categories?.map(cat => (

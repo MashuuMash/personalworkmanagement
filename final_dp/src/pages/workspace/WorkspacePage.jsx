@@ -199,7 +199,8 @@ const WorkspacePage = () => {
 
     const categoriesWithColor = categories.map(cat => ({
         ...cat,
-        color: colorMap[cat.color] || 'bg-blue-400'
+        color: colorMap[cat.color] || 'bg-blue-400',
+        count: cat.taskCount || 0
     }));
 
     const ViewStrategies = {

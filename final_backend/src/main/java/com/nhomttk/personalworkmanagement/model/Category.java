@@ -3,6 +3,7 @@ package com.nhomttk.personalworkmanagement.model;
 import java.time.LocalDateTime;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -11,6 +12,9 @@ public class Category {
 
     @Id
     private String id;
+
+    @Transient
+    private long taskCount;
 
     @Field("user_id")
     private String userId;
@@ -72,5 +76,13 @@ public class Category {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public long getTaskCount() {
+        return taskCount;
+    }
+
+    public void setTaskCount(long taskCount) {
+        this.taskCount = taskCount;
     }
 }

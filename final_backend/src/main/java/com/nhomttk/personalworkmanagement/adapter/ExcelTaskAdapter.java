@@ -18,12 +18,12 @@ public class ExcelTaskAdapter implements TaskDataAdapter {
         for (Map<String, String> row : rawData) {
             // Sử dụng Factory để tạo Task từ dữ liệu đã được "dịch"
             Task task = TaskFactory.createTask(
-                row.get("Title"),       // Cột 'Title' trong Excel
-                row.get("Desc"),        // Cột 'Desc' trong Excel
-                "1",                      // Hardcode userId = 1 cho Alice
-                1,                      // Category mặc định
-                null,                   // Deadline xử lý sau
-                row.get("Priority")     // Cột 'Priority' trong Excel
+                    row.get("Title"), // Cột 'Title' trong Excel
+                    row.get("Desc"), // Cột 'Desc' trong Excel
+                    "1", // Hardcode userId = 1 cho Alice
+                    "1", // Category mặc định (chuỗi)
+                    null, // Deadline xử lý sau
+                    row.get("Priority") // Cột 'Priority' trong Excel
             );
             tasks.add(task);
         }

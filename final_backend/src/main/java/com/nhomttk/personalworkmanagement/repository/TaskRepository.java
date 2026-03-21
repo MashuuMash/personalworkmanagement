@@ -19,4 +19,6 @@ public interface TaskRepository extends MongoRepository<Task, Integer> {
     List<Task> findByUserIdAndParentIdIsNull(String userId);
 
     long countByCategoryId(Integer categoryId);
+
+    long countByCategoryId(String categoryId);
 }
