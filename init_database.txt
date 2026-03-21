@@ -1,4 +1,4 @@
-Vào compass tạo DB với collection users 
+Vào compass tạo DB PersonalWorkManagement với collection users 
 Chạy toàn bộ script bên dưới 
 ===========================================
 
