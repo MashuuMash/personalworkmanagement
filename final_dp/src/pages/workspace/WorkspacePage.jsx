@@ -13,6 +13,7 @@ import CategoryModal from "../../components/modules/workspace/CategoryModal";
 const WorkspacePage = () => {
     const navigate = useNavigate();
     const [isCollapsed, setIsCollapsed] = useState(false);
+    const [taskToEdit, setTaskToEdit] = useState(null);
     const [viewMode, setViewMode] = useState('GRID');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isCatModalOpen, setIsCatModalOpen] = useState(false);
@@ -42,29 +43,29 @@ const WorkspacePage = () => {
     */
     // 2. Fetch dữ liệu Task từ Backend (Bỏ hardcode Alice)
     useEffect(() => {
-    const initWorkspace = async () => {
-        try {
-            // Bước 1: Kiểm tra quyền truy cập trước
-            const authRes = await fetch("http://localhost:8080/api/me", { credentials: 'include' });
-            
-            if (!authRes.ok) {
-                navigate("/login");
-                return;
-            }
+        const initWorkspace = async () => {
+            try {
+                // Bước 1: Kiểm tra quyền truy cập trước
+                const authRes = await fetch("http://localhost:8080/api/me", { credentials: 'include' });
 
-            // Bước 2: Nếu OK thì mới lấy task
-            const taskRes = await fetch("http://localhost:8080/api/tasks/me", { credentials: 'include' });
-            if (taskRes.ok) {
-                const data = await taskRes.json();
-                setTasks(data);
+                if (!authRes.ok) {
+                    navigate("/login");
+                    return;
+                }
+
+                // Bước 2: Nếu OK thì mới lấy task
+                const taskRes = await fetch("http://localhost:8080/api/tasks/me", { credentials: 'include' });
+                if (taskRes.ok) {
+                    const data = await taskRes.json();
+                    setTasks(data);
+                }
+            } catch (error) {
+                console.error("Lỗi khởi tạo:", error);
+                // navigate("/login"); // Chỉ mở dòng này khi chắc chắn BE đã chạy
             }
-        } catch (error) {
-            console.error("Lỗi khởi tạo:", error);
-            // navigate("/login"); // Chỉ mở dòng này khi chắc chắn BE đã chạy
-        }
-    };
-    initWorkspace();
-}, [navigate]);
+        };
+        initWorkspace();
+    }, [navigate]);
 
     // 3. Logic Lọc & Tìm kiếm (Strategy Pattern)
     const SidebarStrategies = {
@@ -123,23 +124,47 @@ const WorkspacePage = () => {
     };
 
     const handleDeleteTask = async (taskId) => {
-    if (!window.confirm("Bạn có chắc chắn muốn xóa công việc này?")) return;
+        if (!window.confirm("Bạn có chắc chắn muốn xóa công việc này?")) return;
 
-    try {
-        const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
-            method: "DELETE",
-            credentials: 'include'
-        });
-        if (response.ok) {
-            setTasks(tasks.filter(t => t.id !== taskId));
-            setSelectedTask(null);
-        } else {
-            alert("Không thể xóa task. Vui lòng thử lại!");
+        try {
+            const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
+                method: "DELETE",
+                credentials: 'include'
+            });
+            if (response.ok) {
+                setTasks(tasks.filter(t => t.id !== taskId));
+                setSelectedTask(null);
+            } else {
+                alert("Không thể xóa task. Vui lòng thử lại!");
+            }
+        } catch (error) {
+            console.error("Lỗi xóa task:", error);
         }
-    } catch (error) {
-        console.error("Lỗi xóa task:", error);
-    }
-};
+    };
+    const handleUpdateTask = async (taskId, updatedData) => {
+        try {
+            const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(updatedData),
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                const updatedTask = await response.json();
+                // Cập nhật lại task trong mảng state để giao diện thay đổi ngay
+                setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t));
+                setIsModalOpen(false); // Đóng modal sau khi sửa xong
+                setSelectedTask(null); // Đóng panel chi tiết
+            }
+        } catch (error) {
+            console.error("Lỗi cập nhật task:", error);
+        }
+    };
+    const handleOpenEdit = (task) => {
+        setTaskToEdit(task); // Đặt task vào slot chờ sửa
+        setIsModalOpen(true); // Mở Modal lên
+    };
 
     const handleMoveToNextStep = async (taskId) => {
         try {
@@ -165,7 +190,7 @@ const WorkspacePage = () => {
     const displayTasks = getDisplayTasks();
 
     const ViewStrategies = {
-        GRID: <GridView tasks={displayTasks} onTaskClick={setSelectedTask} />,
+        GRID: <GridView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categories} />,
         LIST: <ListView tasks={displayTasks} />,
         CALENDAR: <CalendarView tasks={displayTasks} />
     };
@@ -175,7 +200,10 @@ const WorkspacePage = () => {
             <Sidebar
                 isCollapsed={isCollapsed}
                 toggleSidebar={() => setIsCollapsed(!isCollapsed)}
-                onOpenModal={() => setIsModalOpen(true)}
+                onOpenModal={() => {
+                    setTaskToEdit(null);
+                    setIsModalOpen(true);
+                }}
                 activeFilter={activeFilter}
                 onFilterChange={setActiveFilter}
                 categories={categories}
@@ -200,11 +228,17 @@ const WorkspacePage = () => {
 
             <TaskModal
                 isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
+                onClose={() => {
+                    setIsModalOpen(false);
+                    setTaskToEdit(null);
+                }}
                 onAdd={handleAddTask}
+                editTask={taskToEdit}
+                onUpdate={handleUpdateTask}
+                categories={categories}
             />
 
-            <FilterPanel 
+            <FilterPanel
                 isOpen={isFilterOpen}
                 onClose={() => setIsFilterOpen(false)}
                 filters={filters}
@@ -216,12 +250,13 @@ const WorkspacePage = () => {
                 onClose={() => setSelectedTask(null)}
                 onComplete={() => handleMoveToNextStep(selectedTask.id)}
                 onDelete={handleDeleteTask}
+                onEdit={handleOpenEdit}
             />
 
-            <CategoryModal 
-                isOpen={isCatModalOpen} 
-                onClose={() => setIsCatModalOpen(false)} 
-                onAdd={(cat) => setCategories([...categories, { ...cat, id: Date.now(), count: 0 }])} 
+            <CategoryModal
+                isOpen={isCatModalOpen}
+                onClose={() => setIsCatModalOpen(false)}
+                onAdd={(cat) => setCategories([...categories, { ...cat, id: Date.now(), count: 0 }])}
             />
         </div>
     );
