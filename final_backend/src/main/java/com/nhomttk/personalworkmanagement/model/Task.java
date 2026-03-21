@@ -19,7 +19,7 @@ public class Task {
     @Id
     private Integer id;
     @Field("user_id")
-    private Integer userId;
+    private String userId;
     @Field("category_id")
     private Integer categoryId;
     @Field("parent_task_id")
@@ -35,7 +35,7 @@ public class Task {
     public Task() {
     }
 
-    public Integer getUserId() {
+    public String getUserId() {
         return userId;
     }
     
@@ -90,7 +90,7 @@ public class Task {
     @LastModifiedDate
     private Date updatedAt;
 
-    public void setUserId(Integer userId) {
+    public void setUserId(String userId) {
         this.userId = userId;
     }
 

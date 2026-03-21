@@ -7,7 +7,7 @@ const TaskModal = ({ isOpen, onClose, onAdd }) => {
     title: '',
     description: '',
     priority: 'MEDIUM',
-    category_id: '', // Sẽ liên kết với bảng Categories
+    categoryId: '', // Sẽ liên kết với bảng Categories
     deadline: '',
     status: 'TODO', // Mặc định theo State Pattern
     tags: []
@@ -94,7 +94,7 @@ const TaskModal = ({ isOpen, onClose, onAdd }) => {
               <select 
                 className="w-full border-2 border-gray-100 rounded-xl p-3 bg-white text-sm outline-none focus:border-blue-500 cursor-pointer"
                 value={task.category_id}
-                onChange={(e) => setTask({...task, category_id: e.target.value})}
+                onChange={(e) => setTask({...task, categoryId: e.target.value})}
               >
                 <option value="">Chọn danh mục</option>
                 {categories.map(cat => (

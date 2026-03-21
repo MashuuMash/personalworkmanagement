@@ -7,6 +7,6 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import com.nhomttk.personalworkmanagement.model.Task;
 
 public interface TaskRepository extends MongoRepository<Task, Integer>{
-    List<Task> findByUserId(Integer userId);
+    List<Task> findByUserId(String userId);
     List<Task> findByParentId(Integer parentId);
 }

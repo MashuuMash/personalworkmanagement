@@ -43,6 +43,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
+        // 1. ÉP BUỘC ghi Header CORS cho mọi trường hợp
+    response.setHeader("Access-Control-Allow-Origin", "http://localhost:5173");
+    response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    response.setHeader("Access-Control-Allow-Headers", "*");
+    response.setHeader("Access-Control-Allow-Credentials", "true");
+    response.setHeader("Access-Control-Max-Age", "3600");
+
+    // 2. Xử lý Preflight OPTIONS ngay lập tức
+    if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+        response.setStatus(HttpServletResponse.SC_OK);
+        return;
+    }
+    
         String jwtToken = extractTokenFromCookies(request);
         if (jwtToken == null || jwtToken.isEmpty() || !jwtUtil.validateToken(jwtToken)) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

@@ -70,7 +70,7 @@ public class AuthController {
                 .secure(false)
                 .path("/")
                 .maxAge(3600)
-                .sameSite("None")
+                .sameSite("Lax")
                 .build();
 
         return ResponseEntity.ok()

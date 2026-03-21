@@ -6,7 +6,7 @@ import java.util.Date;
 import com.nhomttk.personalworkmanagement.model.Task;
 
 public class TaskFactory {
-    public static Task createTask(String title, String description, Integer userId, Integer categoryId, Date deadline, String priority) {
+    public static Task createTask(String title, String description, String userId, Integer categoryId, Date deadline, String priority) {
         Task task = new Task();
         task.setTitle(title);
         task.setDescription(description);

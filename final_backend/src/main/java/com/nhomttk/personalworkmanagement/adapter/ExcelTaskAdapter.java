@@ -20,7 +20,7 @@ public class ExcelTaskAdapter implements TaskDataAdapter {
             Task task = TaskFactory.createTask(
                 row.get("Title"),       // Cột 'Title' trong Excel
                 row.get("Desc"),        // Cột 'Desc' trong Excel
-                1,                      // Hardcode userId = 1 cho Alice
+                "1",                      // Hardcode userId = 1 cho Alice
                 1,                      // Category mặc định
                 null,                   // Deadline xử lý sau
                 row.get("Priority")     // Cột 'Priority' trong Excel
