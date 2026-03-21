@@ -2,7 +2,7 @@
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function SignUpForm({ isSignUp, setMessage, setError, addAlert, navigate }) {
+export default function SignUpForm({ isSignUp, setMessage, setError, addAlert, setIsSignUp }) {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -62,7 +62,7 @@ export default function SignUpForm({ isSignUp, setMessage, setError, addAlert, n
         const msg = 'Đăng ký thành công, chuyển về đăng nhập...';
         setMessage(msg);
         addAlert({ type: 'success', icon: 'check-circle', label: 'Success', message: msg, closable: true });
-        setTimeout(() => navigate('/AuthPage'), 600);
+        setTimeout(() => setIsSignUp(false), 2000);
       }
     } catch {
       const msg = 'Lỗi kết nối backend';
