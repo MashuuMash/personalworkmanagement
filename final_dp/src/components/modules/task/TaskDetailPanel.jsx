@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 // Thêm onComplete và onDelete vào props
-const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshTrigger }) => {
+const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshTrigger, onRefreshWorkspace }) => {
   const [history, setHistory] = useState([]);
   const [subtasks, setSubtasks] = useState([]);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
@@ -40,19 +40,6 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
       console.error("Lỗi cập nhật timeline:", err);
     }
   };
-  // Fetch Subtasks
-  useEffect(() => {
-  if (task?.id) {
-    // 1. Lấy danh sách Subtasks (Code cũ của bạn)
-    fetch(`http://localhost:8080/api/tasks/${task.id}/subtasks`, { credentials: 'include' })
-      .then(res => res.json())
-      .then(data => setSubtasks(data))
-      .catch(err => console.error("Lỗi lấy subtasks:", err));
-
-    // 2. TỰ ĐỘNG LẤY LỊCH SỬ NGAY KHI MỞ PANEL (Sửa lỗi bạn đang gặp)
-    fetchHistory(); 
-  }
-}, [task?.id]);
 
   const handleAddSubtask = async () => {
     if (!newSubtaskTitle.trim() || !task?.id) return;
@@ -80,6 +67,7 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
         setNewSubtaskTitle(""); // Xóa ô nhập liệu
         setIsAddingSubtask(false); // Đóng ô nhập liệu
         fetchHistory();
+        if (onRefreshWorkspace) onRefreshWorkspace();
       } else {
         const errorData = await res.json();
         alert(`Lỗi: ${errorData.message || 'Không thể tạo subtask'}`);
@@ -106,6 +94,7 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
       const newSubtasks = subtasks.map(s => s.id === sub.id ? updatedSub : s);
       setSubtasks(newSubtasks);
       fetchHistory(); // Cập nhật timeline ngay
+      if (onRefreshWorkspace) onRefreshWorkspace();
       
       // Kiểm tra để hoàn thành cha
       if (newStatus === 'DONE') {
@@ -129,6 +118,7 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
       if (res.ok) {
         setSubtasks(prev => prev.filter(s => s.id !== subId)); // Cập nhật danh sách hiển thị
         fetchHistory();
+        if (onRefreshWorkspace) onRefreshWorkspace();
       }
     } catch (err) {
       console.error("Lỗi xóa subtask:", err);

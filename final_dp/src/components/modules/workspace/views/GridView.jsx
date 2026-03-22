@@ -1,7 +1,7 @@
 import React from "react";
 import Taskcard from "../../task/Taskcard"
 
-const GridView = ({ tasks, onTaskClick, categories }) => {
+const GridView = ({ tasks, allTasks, onTaskClick, categories, refreshTrigger }) => {
 
   return (
     <div className="grid grid-cols-4 gap-6">
@@ -10,8 +10,10 @@ const GridView = ({ tasks, onTaskClick, categories }) => {
         <Taskcard
           key={task.id}
           task={task}
+          allTasks={allTasks}
           onClick={onTaskClick}
           categories={categories}
+          refreshTrigger={refreshTrigger}
         />
       ))}
       {tasks.length === 0 && (

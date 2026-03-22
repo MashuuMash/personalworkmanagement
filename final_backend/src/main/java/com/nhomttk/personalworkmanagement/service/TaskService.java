@@ -52,24 +52,36 @@ public class TaskService {
 
     // 2. Tạo Task mới từ Object (Dùng cho TaskModal trên Frontend)
     public Task createTask(Task task, String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        
-        // Gán userId thực tế từ DB vào task
-        task.setUserId(user.getId()); 
-        
-        // Logic tự động tăng ID kiểu Integer cho Task (giữ nguyên cấu trúc cũ của bạn)
-        task.setId(generateNextId());
-        task.setStatus("TODO");
-        
-        Task savedTask = taskRepository.save(task);
+    User user = userRepository.findByEmail(email).orElseThrow();
+    task.setUserId(user.getId());
+    task.setId(generateNextId());
+    task.setStatus("TODO");
+    
+    Task savedTask = taskRepository.save(task);
 
-        // Ghi log lịch sử (Observer Pattern)
-        String action = (task.getParentId() != null) ? "ADD_SUBTASK" : "CREATE_TASK";
-        historyObserver.onTaskAction(savedTask, action, null, "TODO");
-        
-        return savedTask;
+    // LOGIC TỰ ĐỘNG CHUYỂN TRẠNG THÁI CHA
+    if (savedTask.getParentId() != null) {
+        taskRepository.findById(savedTask.getParentId()).ifPresent(parent -> {
+            // Nếu cha đang là TODO, chuyển ngay sang IN_PROGRESS
+            if ("TODO".equals(parent.getStatus())) {
+                String oldStatus = parent.getStatus();
+                parent.setStatus("IN_PROGRESS");
+                
+                // QUAN TRỌNG: Phải save lại Task cha vào DB
+                taskRepository.save(parent); 
+                
+                // Ghi log lịch sử cho Task cha
+                historyObserver.onTaskAction(parent, "UPDATE_STATUS", oldStatus, "IN_PROGRESS");
+            }
+        });
     }
+
+    // Ghi log cho việc tạo Subtask
+    String action = (savedTask.getParentId() != null) ? "ADD_SUBTASK" : "CREATE_TASK";
+    historyObserver.onTaskAction(savedTask, action, null, "TODO");
+    
+    return savedTask;
+}
 
     // 3. Chuyển trạng thái Task (State Pattern kết hợp Observer)
 public Task moveTaskToNextStep(Integer taskId) throws JsonProcessingException {

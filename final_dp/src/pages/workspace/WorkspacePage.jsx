@@ -34,6 +34,8 @@ const WorkspacePage = () => {
     const [theme, setTheme] = useState('light');
     const [categories, setCategories] = useState([]);
     const [refreshDetail, setRefreshDetail] = useState(0);
+    const [allTaskData, setAllTaskData] = useState([]);
+    
 
     // 1. Quản lý Theme (Sáng/Tối)
     /*
@@ -46,7 +48,7 @@ const WorkspacePage = () => {
         }
     }, [theme]);
     */
-    // 2. Fetch dữ liệu Task từ Backend (Bỏ hardcode Alice)
+    // 2. Fetch dữ liệu Task từ Backend
     useEffect(() => {
         const initWorkspace = async () => {
             try {
@@ -63,6 +65,7 @@ const WorkspacePage = () => {
                 if (taskRes.ok) {
                     const data = await taskRes.json();
                     setTasks(data);
+                    setAllTaskData(data);
                 }
 
                 // Bước 3: Lấy categories
@@ -207,9 +210,16 @@ const WorkspacePage = () => {
         color: colorMap[cat.color] || 'bg-blue-400',
         count: cat.taskCount || 0
     }));
-
+    const fetchTasks = async () => {
+    const taskRes = await fetch("http://localhost:8080/api/tasks/me", { credentials: 'include' });
+    if (taskRes.ok) {
+        const data = await taskRes.json();
+        setTasks(data); // Cập nhật lại toàn bộ danh sách để thấy status IN_PROGRESS
+        setRefreshDetail(prev => prev + 1);
+    }
+};
     const ViewStrategies = {
-        GRID: <GridView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} />,
+        GRID: <GridView tasks={displayTasks} allTasks={tasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} />,
         LIST: <ListView tasks={displayTasks} />,
         CALENDAR: <CalendarView tasks={displayTasks} />
     };
@@ -270,6 +280,7 @@ const WorkspacePage = () => {
                 onDelete={handleDeleteTask}
                 onEdit={handleOpenEdit}
                 refreshTrigger={refreshDetail}
+                onRefreshWorkspace={fetchTasks}
             />
 
             <CategoryModal
