@@ -21,4 +21,5 @@ public interface TaskRepository extends MongoRepository<Task, Integer> {
     long countByCategoryId(Integer categoryId);
 
     long countByCategoryId(String categoryId);
+    
 }

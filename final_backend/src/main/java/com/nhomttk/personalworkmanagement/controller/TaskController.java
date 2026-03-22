@@ -59,20 +59,15 @@ public class TaskController {
     // 3. Cập nhật Task (Sửa)
     @PutMapping("/{id}")
     public Task updateTask(@PathVariable Integer id, @RequestBody Task details) {
-        Task task = taskRepository.findById(id).orElseThrow();
-        task.setTitle(details.getTitle());
-        task.setDescription(details.getDescription());
-        task.setPriority(details.getPriority());
-        task.setDeadline(details.getDeadline());
-        task.setCategoryId(details.getCategoryId());
-        task.setStatus(details.getStatus());
-        return taskRepository.save(task);
+        // THAY ĐỔI: Gọi service thay vì gọi repository trực tiếp
+        return taskService.updateTask(id, details); 
     }
 
     // 4. Xóa Task
     @DeleteMapping("/{id}")
-    public void deleteTask(@PathVariable Integer id) {
-        taskRepository.deleteById(id);
+    public void deleteTask(@PathVariable Integer id) {  
+        // THAY ĐỔI: Gọi service để nó thực hiện log trước khi xóa
+        taskService.deleteTask(id);
     }
 
     @GetMapping("/{taskId}/history")

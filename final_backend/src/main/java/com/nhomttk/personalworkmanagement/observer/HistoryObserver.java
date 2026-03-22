@@ -1,32 +1,36 @@
 package com.nhomttk.personalworkmanagement.observer;
 
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 
 import com.nhomttk.personalworkmanagement.model.Task;
+import com.nhomttk.personalworkmanagement.model.TaskHistory;
+import com.nhomttk.personalworkmanagement.repository.TaskHistoryRepository;
 
 @Component
-public class HistoryObserver implements TaskObserver {
+public class HistoryObserver {
 
     @Autowired
-    private MongoTemplate mongoTemplate;
+    private TaskHistoryRepository taskHistoryRepository;
 
-    @Override
     public void onTaskAction(Task task, String action, String oldStatus, String newStatus) {
-        Map<String, Object> history = new HashMap<>();
-        history.put("task_id", task.getId());
-        history.put("action", action);
-        history.put("old_status", oldStatus);
-        history.put("new_status", newStatus);
-        history.put("changed_at", new Date());
+    TaskHistory history = new TaskHistory();
+    Integer targetLogId = (task.getParentId() != null) ? task.getParentId() : task.getId();
+    
+    history.setTaskId(targetLogId);
+    history.setAction(action);
+    
+    // Nếu là UPDATE_INFO (sửa task chính), ta không cần quan tâm status cũ/mới
+    history.setOldStatus(oldStatus != null ? oldStatus : ""); 
+    history.setNewStatus(newStatus != null ? newStatus : "");
+    history.setChangedAt(new Date());
+    
+    // Ghi nhận tên task cụ thể để hiện trên timeline
+    String detail = (task.getParentId() != null) ? task.getTitle() : "Task chinh";
+    history.setDescription(detail);
 
-        // Lưu vào collection task_history như trong file init của bạn
-        mongoTemplate.insert(history, "task_history");
-        System.out.println("Observer: Đã lưu lịch sử cho Task " + task.getId());
-    }
+    taskHistoryRepository.save(history);
+}
 }

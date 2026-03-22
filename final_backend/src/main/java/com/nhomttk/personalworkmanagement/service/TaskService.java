@@ -65,46 +65,68 @@ public class TaskService {
         Task savedTask = taskRepository.save(task);
 
         // Ghi log lịch sử (Observer Pattern)
-        historyObserver.onTaskAction(savedTask, "CREATE", null, "TODO");
+        String action = (task.getParentId() != null) ? "ADD_SUBTASK" : "CREATE_TASK";
+        historyObserver.onTaskAction(savedTask, action, null, "TODO");
         
         return savedTask;
     }
 
     // 3. Chuyển trạng thái Task (State Pattern kết hợp Observer)
- public Task moveTaskToNextStep(Integer taskId) throws JsonProcessingException {
-    Task task = taskRepository.findById(taskId)
-            .orElseThrow(() -> new RuntimeException("Không tìm thấy công việc!"));
-
-    // 1. COMPOSITE PATTERN: Kiểm tra Subtasks (Vẫn giữ nguyên logic này)
-    long unfinishedSubtasks = taskRepository.countByParentIdAndStatusNot(taskId, "DONE");
-    if (unfinishedSubtasks > 0) {
-        throw new RuntimeException("Phải hoàn thành " + unfinishedSubtasks + " công việc con trước!");
+public Task moveTaskToNextStep(Integer taskId) throws JsonProcessingException {
+    Task task = taskRepository.findById(taskId).orElseThrow();
+    
+    // Lưu lại trạng thái cũ trước khi chuyển
+    String oldStatus = task.getStatus();
+    
+    // Gọi logic chuyển trạng thái của State Pattern
+    task.nextState();
+    
+    // XÁC ĐỊNH ACTION (Chìa khóa để Frontend hiển thị khác nhau)
+    String action;
+    if (task.getParentId() != null) {
+        // Nếu là con và vừa chuyển sang DONE
+        action = "DONE".equals(task.getStatus()) ? "SUBTASK_DONE" : "SUBTASK_UPDATE";
+    } else {
+        // Nếu là Task chính
+        action = "UPDATE_STATUS";
     }
 
-    // 2. STATE PATTERN: Chuyển trạng thái
-    task.nextState(); 
-
-    // 3. OBSERVER PATTERN: Ghi nhật ký
-    historyObserver.onTaskAction(task, "UPDATE_STATUS", null, task.getStatus());
-
+    // Gửi log cho Observer
+    historyObserver.onTaskAction(task, action, oldStatus, task.getStatus());
+    
     return taskRepository.save(task);
 }
 
     // 4. Xóa Task
     public void deleteTask(Integer taskId) {
-        taskRepository.deleteById(taskId);
-    }
+    taskRepository.findById(taskId).ifPresent(task -> {
+        // Ghi log trước khi xóa
+        String action = (task.getParentId() != null) ? "DELETE_SUBTASK" : "DELETE_TASK";
+        historyObserver.onTaskAction(task, action, task.getStatus(), null);
+    });
+    taskRepository.deleteById(taskId);
+}
 
     // 5. Cập nhật thông tin Task (Sửa)
     public Task updateTask(Integer taskId, Task details) {
-        Task task = taskRepository.findById(taskId).orElseThrow();
-        task.setTitle(details.getTitle());
-        task.setDescription(details.getDescription());
-        task.setPriority(details.getPriority());
-        task.setDeadline(details.getDeadline());
-        task.setCategoryId(details.getCategoryId());
-        return taskRepository.save(task);
-    }
+    Task task = taskRepository.findById(taskId).orElseThrow();
+    task.setTitle(details.getTitle());
+    task.setDescription(details.getDescription());
+    task.setPriority(details.getPriority());
+    task.setDeadline(details.getDeadline());
+    task.setCategoryId(details.getCategoryId());
+    
+    // Ghi đè trạng thái nếu cần (Ví dụ khi ép từ DONE về TODO)
+    if(details.getStatus() != null) task.setStatus(details.getStatus());
+
+    Task saved = taskRepository.save(task);
+    
+    // Ghi log: Nếu là subtask thì log khác, task chính log khác
+    String action = (saved.getParentId() != null) ? "SUBTASK_UPDATE" : "UPDATE_INFO";
+    historyObserver.onTaskAction(saved, action, null, saved.getStatus());
+    
+    return saved;
+}
 
     // 6. Import Task (Adapter Pattern)
     public List<Task> importTasksFromExcel(MultipartFile file) {

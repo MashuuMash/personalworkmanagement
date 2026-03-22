@@ -9,7 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 @Document(collection = "task_history")
 public class TaskHistory {
     @Id
-    private Integer id; // Dùng Integer để khớp với _id: 1, 2 (Int32) trong script của bạn
+    private String id; // Dùng Integer để khớp với _id: 1, 2 (Int32) trong script của bạn
 
     @Field("task_id")
     private Integer taskId; // Khớp với task_id: 1 (Int32)
@@ -25,9 +25,11 @@ public class TaskHistory {
     @Field("changed_at")
     private Date changedAt;
 
+    private String description;
+
     // Getters và Setters
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
     public Integer getTaskId() { return taskId; }
     public void setTaskId(Integer taskId) { this.taskId = taskId; }
@@ -43,4 +45,9 @@ public class TaskHistory {
 
     public Date getChangedAt() { return changedAt; }
     public void setChangedAt(Date changedAt) { this.changedAt = changedAt; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    
 }

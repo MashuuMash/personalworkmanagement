@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import com.nhomttk.personalworkmanagement.model.TaskHistory;
 
 @Repository
-public interface TaskHistoryRepository extends MongoRepository<TaskHistory, Integer> {
+public interface TaskHistoryRepository extends MongoRepository<TaskHistory, String> {
     // Tìm lịch sử theo task_id, sắp xếp theo thời gian mới nhất
     List<TaskHistory> findByTaskIdOrderByChangedAtDesc(Integer taskId);
 }

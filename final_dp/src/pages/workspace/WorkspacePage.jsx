@@ -33,6 +33,7 @@ const WorkspacePage = () => {
     const [tasks, setTasks] = useState([]);
     const [theme, setTheme] = useState('light');
     const [categories, setCategories] = useState([]);
+    const [refreshDetail, setRefreshDetail] = useState(0);
 
     // 1. Quản lý Theme (Sáng/Tối)
     /*
@@ -153,25 +154,29 @@ const WorkspacePage = () => {
         }
     };
     const handleUpdateTask = async (taskId, updatedData) => {
-        try {
-            const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(updatedData),
-                credentials: 'include'
-            });
+    try {
+        const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updatedData),
+            credentials: 'include'
+        });
 
-            if (response.ok) {
-                const updatedTask = await response.json();
-                // Cập nhật lại task trong mảng state để giao diện thay đổi ngay
-                setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t));
-                setIsModalOpen(false); // Đóng modal sau khi sửa xong
-                setSelectedTask(null); // Đóng panel chi tiết
-            }
-        } catch (error) {
-            console.error("Lỗi cập nhật task:", error);
+        if (response.ok) {
+            const updatedTask = await response.json();
+            setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t));
+            
+            // QUAN TRỌNG: Cập nhật lại task đang xem và kích hoạt làm mới lịch sử
+            setSelectedTask(updatedTask); 
+            setRefreshDetail(prev => prev + 1); 
+            
+            setIsModalOpen(false);
+            setTaskToEdit(null);
         }
-    };
+    } catch (error) {
+        console.error("Lỗi cập nhật task:", error);
+    }
+};
     const handleOpenEdit = (task) => {
         setTaskToEdit(task); // Đặt task vào slot chờ sửa
         setIsModalOpen(true); // Mở Modal lên
@@ -264,6 +269,7 @@ const WorkspacePage = () => {
                 onComplete={() => handleMoveToNextStep(selectedTask.id)}
                 onDelete={handleDeleteTask}
                 onEdit={handleOpenEdit}
+                refreshTrigger={refreshDetail}
             />
 
             <CategoryModal
