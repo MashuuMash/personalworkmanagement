@@ -4,10 +4,12 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -19,8 +21,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.nhomttk.personalworkmanagement.adapter.ExcelTaskAdapter;
 import com.nhomttk.personalworkmanagement.model.Task;
 import com.nhomttk.personalworkmanagement.model.User;
-import com.nhomttk.personalworkmanagement.observer.HistoryObserver; // Đảm bảo import đúng model của bạn
-import com.nhomttk.personalworkmanagement.repository.TaskRepository;
+import com.nhomttk.personalworkmanagement.observer.HistoryObserver;
+import com.nhomttk.personalworkmanagement.repository.TaskRepository; // Đảm bảo import đúng model của bạn
 import com.nhomttk.personalworkmanagement.repository.UserRepository;
 
 @Service
@@ -141,15 +143,36 @@ public Task moveTaskToNextStep(Integer taskId) throws JsonProcessingException {
 }
 
     // 6. Import Task (Adapter Pattern)
-    public List<Task> importTasksFromExcel(MultipartFile file) {
-        try {
-            List<Map<String, String>> rawData = parseFileToMap(file);
-            List<Task> tasksToSave = excelAdapter.convert(rawData);
-            return taskRepository.saveAll(tasksToSave);
-        } catch (Exception e) {
-            throw new RuntimeException("Lỗi xử lý file: " + e.getMessage());
+    public List<Task> importTasksFromExcel(MultipartFile file, String email) {
+    try {
+        User user = userRepository.findByEmail(email).orElseThrow();
+        List<Map<String, String>> rawData = parseFileToMap(file);
+        List<Task> tasksFromAdapter = excelAdapter.convert(rawData);
+        
+        List<Task> savedTasks = new ArrayList<>();
+        Task currentParent = null;
+
+        for (Task t : tasksFromAdapter) {
+            t.setUserId(user.getId());
+            t.setId(generateNextId()); // Cấp ID mới cho mọi task import
+
+            if (t.getParentId() == null) {
+                // Đây là Task chính
+                currentParent = taskRepository.save(t); // Lưu cha trước để có ID
+                savedTasks.add(currentParent);
+            } else {
+                // Đây là Subtask
+                if (currentParent != null) {
+                    t.setParentId(currentParent.getId()); // Gắn ID thực tế vừa tạo
+                    savedTasks.add(taskRepository.save(t));
+                }
+            }
         }
+        return savedTasks;
+    } catch (Exception e) {
+        throw new RuntimeException("Lỗi Import: " + e.getMessage());
     }
+}
 
     // Hàm bổ trợ: Tạo ID tự tăng
     private Integer generateNextId() {
@@ -159,23 +182,62 @@ public Task moveTaskToNextStep(Integer taskId) throws JsonProcessingException {
     }
 
     private List<Map<String, String>> parseFileToMap(MultipartFile file) throws Exception {
-        List<Map<String, String>> result = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
-            String line;
-            String[] headers = null;
-            while ((line = br.readLine()) != null) {
-                String[] values = line.split(","); 
-                if (headers == null) {
-                    headers = values;
-                    continue;
-                }
-                Map<String, String> row = new HashMap<>();
-                for (int i = 0; i < headers.length && i < values.length; i++) {
-                    row.put(headers[i].trim(), values[i].trim());
-                }
-                result.add(row);
-            }
+    List<Map<String, String>> result = new ArrayList<>();
+    
+    // Sử dụng InputStreamReader với mã hóa UTF-8
+    try (BufferedReader br = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+        
+        // CẬP NHẬT Ở ĐÂY: Thêm .setAllowDuplicateHeaderNames(true) hoặc quan trọng nhất là 
+        // đảm bảo thư viện nhận diện đúng định dạng
+        CSVFormat format = CSVFormat.DEFAULT.builder()
+                .setHeader()
+                .setSkipHeaderRecord(true)
+                .setIgnoreHeaderCase(true)
+                .setTrim(true)
+                .build();
+
+        CSVParser csvParser = new CSVParser(br, format);
+        
+        for (CSVRecord csvRecord : csvParser) {
+            // Chuyển đổi từng dòng thành Map để Adapter xử lý
+            result.add(csvRecord.toMap());
         }
-        return result;
+        csvParser.close();
     }
+    return result;
+}
+public String exportTasksToCsv(String email) {
+    List<Task> parentTasks = getTasksByEmail(email); // Lấy danh sách Task chính
+    StringBuilder csv = new StringBuilder("\uFEFF"); // Thêm BOM để sửa lỗi font Tiếng Việt
+    
+    // Thêm cột "Loại" để dễ lọc trong Excel
+    csv.append("Loại,ID,Tiêu đề,Trạng thái,Độ ưu tiên,Hạn chót,Mô tả\n");
+
+    for (Task parent : parentTasks) {
+        // Ghi Task chính
+        csv.append("TASK CHÍNH,")
+           .append(parent.getId()).append(",")
+           .append("\"").append(parent.getTitle()).append("\",")
+           .append(parent.getStatus()).append(",")
+           .append(parent.getPriority()).append(",")
+           .append(parent.getDeadline() != null ? parent.getDeadline() : "").append(",")
+           .append("\"").append(parent.getDescription() != null ? parent.getDescription().replace("\n", " ") : "").append("\"\n");
+
+        // Tìm các Subtasks của Task chính này
+        List<Task> subtasks = taskRepository.findByParentId(parent.getId());
+        
+        for (Task sub : subtasks) {
+    // 2. Các logic bên trong giữ nguyên vì sub bây giờ là một đối tượng Task
+    csv.append("   └─ SUBTASK,")
+       .append(sub.getId()).append(",")
+       .append("\"   ").append(sub.getTitle()).append("\",")
+       .append(sub.getStatus()).append(",")
+       .append(sub.getPriority()).append(",")
+       .append(sub.getDeadline() != null ? sub.getDeadline() : "").append(",")
+       .append("\"").append(sub.getDescription() != null ? sub.getDescription().replace("\n", " ") : "").append("\"\n");
+}
+    }
+    return csv.toString();
+}
+
 }

@@ -218,6 +218,29 @@ const WorkspacePage = () => {
         setRefreshDetail(prev => prev + 1);
     }
 };
+const handleImport = async (selectedFile) => {
+    const formData = new FormData();
+    formData.append("file", selectedFile); 
+
+    try {
+        const res = await fetch("http://localhost:8080/api/tasks/import", {
+            method: "POST",
+            body: formData,
+            credentials: 'include' // Để gửi kèm Cookie JWT
+        });
+
+        if (res.ok) {
+            const data = await res.json();
+            alert("Nhập dữ liệu thành công!");
+            // Gọi hàm fetchTasks để cập nhật lại danh sách trên giao diện
+            if (typeof fetchTasks === 'function') fetchTasks(); 
+        } else {
+            console.error("Server trả về lỗi:", res.status);
+        }
+    } catch (error) {
+        console.error("Lỗi kết nối:", error);
+    }
+};
     const ViewStrategies = {
         GRID: <GridView tasks={displayTasks} allTasks={tasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} />,
         LIST: <ListView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} />,
@@ -247,6 +270,7 @@ const WorkspacePage = () => {
                     setViewMode={setViewMode}
                     onSearch={setSearchQuery}
                     onOpenFilter={() => setIsFilterOpen(true)}
+                    onImportData={handleImport}
                 />
 
                 <div className="flex-1 p-6 overflow-y-auto">

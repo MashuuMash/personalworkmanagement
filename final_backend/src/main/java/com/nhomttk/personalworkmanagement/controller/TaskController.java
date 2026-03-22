@@ -1,9 +1,12 @@
 package com.nhomttk.personalworkmanagement.controller;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -93,8 +96,25 @@ public class TaskController {
     }
 
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public List<Task> importExcel(@RequestParam("file") MultipartFile file) {
-        // Gọi đến service để xử lý file
-        return taskService.importTasksFromExcel(file);
+    public List<Task> importExcel(
+    @RequestParam("file") MultipartFile file, 
+    @CookieValue(value = "jwttoken") String token // Thêm Cookie để lấy danh tính
+    ) {
+        String email = jwtUtil.getEmailFromToken(token);
+        // Truyền thêm email vào service để gán userId cho task mới
+        return taskService.importTasksFromExcel(file, email); 
+    }
+
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportTasks(@CookieValue(value = "jwttoken") String token) {
+        String email = jwtUtil.getEmailFromToken(token);
+        String csvData = taskService.exportTasksToCsv(email);
+    
+        byte[] out = csvData.getBytes(StandardCharsets.UTF_8);
+    
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=my_tasks.csv")
+            .contentType(MediaType.parseMediaType("text/csv"))
+            .body(out);
     }
 }
