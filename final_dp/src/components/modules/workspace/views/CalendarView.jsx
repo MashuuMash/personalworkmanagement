@@ -1,85 +1,141 @@
 import React, { useState } from "react";
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle2, X, Calendar as CalendarIcon } from "lucide-react";
 
-const CalendarView = ({ tasks }) => {
-    // 1. State quản lý tháng/năm đang xem (Subject trong Observer)
+const CalendarView = ({ tasks, onTaskClick, categories }) => {
     const [currentDate, setCurrentDate] = useState(new Date());
+    const [selectedDateTasks, setSelectedDateTasks] = useState(null); // State quản lý Modal ngày
+    const MAX_VISIBLE_TASKS = 1; // Chỉ hiện 1 task duy nhất theo ý bạn
 
-    // 2. Logic tính toán ngày tháng
+    // Logic tính toán ngày
     const daysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
     const firstDayOfMonth = (year, month) => new Date(year, month, 1).getDay();
 
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
     const totalDays = daysInMonth(year, month);
-    // Điều chỉnh để Thứ 2 là ngày đầu tuần thay vì Chủ Nhật (JS mặc định 0 là CN)
-    const startOffset = (firstDayOfMonth(year, month) + 6) % 7;
+    const startDay = firstDayOfMonth(year, month);
 
-    const monthNames = ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6",
-        "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"];
+    const prevMonth = () => setCurrentDate(new Date(year, month - 1, 1));
+    const nextMonth = () => setCurrentDate(new Date(year, month + 1, 1));
 
-    // 3. Hàm điều hướng (Trigger thay đổi trạng thái)
-    const changeMonth = (offset) => {
-        setCurrentDate(new Date(year, month + offset, 1));
+    const getTasksForDate = (day) => {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        return tasks.filter(t => t.deadline === dateStr);
     };
 
+    const days = [];
+    for (let i = 0; i < startDay; i++) days.push(null);
+    for (let i = 1; i <= totalDays; i++) days.push(i);
+
     return (
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-[600px]">
-            {/* Header: Điều hướng tháng */}
-            <div className="flex items-center justify-between p-6 border-b border-gray-50">
-                <h2 className="text-xl font-bold text-gray-800">{monthNames[month]} {year}</h2>
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-full relative">
+            {/* Header Lịch */}
+            <div className="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/30">
+                <h2 className="text-xl font-black text-gray-800 uppercase tracking-tight">
+                    {currentDate.toLocaleString('default', { month: 'long' })} {year}
+                </h2>
                 <div className="flex gap-2">
-                    <button onClick={() => changeMonth(-1)} className="p-2 hover:bg-gray-100 rounded-full transition-colors"><ChevronLeft size={20} /></button>
-                    <button onClick={() => setCurrentDate(new Date())} className="px-4 py-2 text-sm font-bold text-blue-600 bg-blue-50 rounded-xl">Hôm nay</button>
-                    <button onClick={() => changeMonth(1)} className="p-2 hover:bg-gray-100 rounded-full transition-colors"><ChevronRight size={20} /></button>
+                    <button onClick={prevMonth} className="p-2 hover:bg-white rounded-xl border border-transparent hover:border-gray-100 transition-all text-gray-400">
+                        <ChevronLeft size={20} />
+                    </button>
+                    <button onClick={nextMonth} className="p-2 hover:bg-white rounded-xl border border-transparent hover:border-gray-100 transition-all text-gray-400">
+                        <ChevronRight size={20} />
+                    </button>
                 </div>
             </div>
 
-            {/* Lưới Lịch (Kiểu 1) */}
-            <div className="flex-1 grid grid-cols-7 border-collapse">
-                {/* Thứ trong tuần */}
-                {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(day => (
-                    <div key={day} className="py-2 text-center text-[10px] font-bold text-gray-400 border-b border-gray-50 uppercase tracking-widest bg-gray-50/30">{day}</div>
-                ))}
+            {/* Lưới Lịch */}
+            <div className="flex-1 overflow-hidden">
+                <div className="grid grid-cols-7 border-b border-gray-50 bg-white">
+                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => (
+                        <div key={d} className="py-3 text-center text-[10px] font-black text-gray-400 uppercase tracking-widest">{d}</div>
+                    ))}
+                </div>
 
-                {/* Các ô ngày trống (đầu tháng) */}
-                {[...Array(startOffset)].map((_, i) => <div key={`empty-${i}`} className="border-r border-b border-gray-50 bg-gray-50/10"></div>)}
+                <div className="grid grid-cols-7 auto-rows-[120px]">
+                    {days.map((day, idx) => {
+                        const dateTasks = day ? getTasksForDate(day) : [];
+                        const isToday = day === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear();
 
-                {/* Các ô ngày trong tháng */}
-                {[...Array(totalDays)].map((_, i) => {
-                    const day = i + 1;
-                    // Format ngày để so khớp với dữ liệu Task (ví dụ: YYYY-MM-DD)
-                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                    const dayTasks = tasks.filter(task => {
-                        // Tách chuỗi DD/MM/YYYY của bạn thành mảng [DD, MM, YYYY]
-                        const [tDay, tMonth, tYear] = task.deadline.split('/').map(Number);
+                        return (
+                            <div key={idx} className={`border-r border-b border-gray-50 p-2 transition-colors ${day ? 'hover:bg-blue-50/10' : 'bg-gray-50/30'}`}>
+                                {day && (
+                                    <>
+                                        <div className="flex justify-between items-start mb-1">
+                                            <span className={`inline-flex items-center justify-center w-7 h-7 text-xs font-bold rounded-lg ${isToday ? 'bg-blue-600 text-white shadow-lg shadow-blue-100' : 'text-gray-400'}`}>
+                                                {day}
+                                            </span>
+                                        </div>
+                                        
+                                        <div className="space-y-1">
+                                            {dateTasks.slice(0, MAX_VISIBLE_TASKS).map(t => {
+                                                const cat = categories?.find(c => String(c.id) === String(t.categoryId)) || { color: 'bg-gray-400' };
+                                                return (
+                                                    <div key={t.id} onClick={() => onTaskClick(t)} className="flex items-center gap-1.5 p-1.5 rounded-lg bg-white border border-gray-100 shadow-sm hover:border-blue-200 cursor-pointer transition-all">
+                                                        <div className={`w-1.5 h-1.5 rounded-full ${cat.color} shrink-0`}></div>
+                                                        <span className="text-[9px] font-bold text-gray-600 truncate">{t.title}</span>
+                                                    </div>
+                                                );
+                                            })}
 
-                        // So khớp với ngày đang render trên lịch
-                        return tDay === day && (tMonth - 1) === month && tYear === year;
-                    });
-                    return (
-                        <div key={day} className="border-r border-b border-gray-50 p-2 hover:bg-blue-50/20 transition-all group min-h-[100px] overflow-hidden">
-                            <div className="flex justify-between items-center mb-1">
-                                <span className="text-sm font-bold text-gray-500">{day}</span>
-                                <Plus size={12} className="text-gray-300 opacity-0 group-hover:opacity-100 cursor-pointer" />
+                                            {/* Nút bấm mở Modal */}
+                                            {dateTasks.length > MAX_VISIBLE_TASKS && (
+                                                <button 
+                                                    onClick={(e) => { e.stopPropagation(); setSelectedDateTasks({ day, tasks: dateTasks }); }}
+                                                    className="w-full text-center py-1.5 text-[9px] font-black text-blue-500 bg-blue-50/50 rounded-lg border border-dashed border-blue-100 hover:bg-blue-100 transition-colors"
+                                                >
+                                                    + {dateTasks.length - MAX_VISIBLE_TASKS} more
+                                                </button>
+                                            )}
+                                        </div>
+                                    </>
+                                )}
                             </div>
-
-                            {/* Hiển thị Task trong ngày */}
-                            <div className="space-y-1">
-                                {dayTasks.map(task => (
-                                    <div key={task.id} className={`text-[9px] font-bold px-1.5 py-0.5 rounded border truncate
-                                        ${task.priority === 'HIGH' ? 'bg-red-50 text-red-600 border-red-100' :
-                                            task.priority === 'MEDIUM' ? 'bg-amber-50 text-amber-600 border-amber-100' :
-                                                'bg-emerald-50 text-emerald-600 border-emerald-100'}
-                                    `}>
-                                        {task.title}
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    );
-                })}
+                        );
+                    })}
+                </div>
             </div>
+
+            {/* Modal Chi Tiết Ngày */}
+            {selectedDateTasks && (
+                <div className="absolute inset-0 z-[110] flex items-center justify-center p-10 bg-gray-900/10 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
+                        <div className="p-5 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-blue-600 rounded-xl text-white shadow-lg shadow-blue-100">
+                                    <CalendarIcon size={16} />
+                                </div>
+                                <div>
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Dánh sách ngày</p>
+                                    <h3 className="text-sm font-bold text-gray-800">Ngày {selectedDateTasks.day} tháng {month + 1}</h3>
+                                </div>
+                            </div>
+                            <button onClick={() => setSelectedDateTasks(null)} className="p-2 hover:bg-white rounded-xl text-gray-400 hover:text-gray-800 transition-all">
+                                <X size={18} />
+                            </button>
+                        </div>
+                        
+                        <div className="p-4 max-h-[300px] overflow-y-auto space-y-2 scrollbar-hide">
+                            {selectedDateTasks.tasks.map(t => {
+                                const cat = categories?.find(c => String(c.id) === String(t.categoryId)) || { color: 'bg-gray-400' };
+                                return (
+                                    <div 
+                                        key={t.id} 
+                                        onClick={() => { onTaskClick(t); setSelectedDateTasks(null); }}
+                                        className="flex items-center gap-3 p-3 rounded-2xl bg-gray-50/50 border border-transparent hover:border-blue-100 hover:bg-white transition-all cursor-pointer group"
+                                    >
+                                        <div className={`w-2 h-2 rounded-full ${cat.color}`}></div>
+                                        <span className={`text-xs font-bold text-gray-700 flex-1 ${t.status === 'DONE' ? 'line-through opacity-40' : ''}`}>
+                                            {t.title}
+                                        </span>
+                                        {t.status === 'DONE' && <CheckCircle2 size={14} className="text-green-500" />}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

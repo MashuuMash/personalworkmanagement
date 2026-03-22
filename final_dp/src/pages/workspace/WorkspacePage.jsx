@@ -220,8 +220,8 @@ const WorkspacePage = () => {
 };
     const ViewStrategies = {
         GRID: <GridView tasks={displayTasks} allTasks={tasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} />,
-        LIST: <ListView tasks={displayTasks} />,
-        CALENDAR: <CalendarView tasks={displayTasks} />
+        LIST: <ListView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} />,
+        CALENDAR: <CalendarView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} />
     };
     return (
         <div className="flex h-screen bg-gray-100 transition-colors duration-300">
