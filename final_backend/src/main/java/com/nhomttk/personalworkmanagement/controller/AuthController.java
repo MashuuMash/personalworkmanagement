@@ -19,6 +19,7 @@ import com.nhomttk.personalworkmanagement.dto.RegisterRequest;
 import com.nhomttk.personalworkmanagement.service.JwtUtil;
 import com.nhomttk.personalworkmanagement.service.LoginService;
 import com.nhomttk.personalworkmanagement.service.RegisterService;
+import com.nhomttk.personalworkmanagement.service.TokenManager;
 
 @RestController
 @RequestMapping("/api")
@@ -65,6 +66,10 @@ public class AuthController {
         }
 
         String token = jwtUtil.generateToken(request.getEmail());
+
+        // Store token in Singleton TokenManager
+        TokenManager.getInstance().storeToken(request.getEmail(), token);
+
         ResponseCookie cookie = ResponseCookie.from("jwttoken", token)
                 .httpOnly(true)
                 .secure(false)
@@ -88,7 +93,12 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<AuthResponse> logout() {
+    public ResponseEntity<AuthResponse> logout(@CookieValue(value = "jwttoken", required = false) String token) {
+        // Revoke token in Singleton TokenManager
+        if (token != null && !token.isEmpty()) {
+            TokenManager.getInstance().revokeToken(token);
+        }
+
         ResponseCookie cookie = ResponseCookie.from("jwttoken", "")
                 .httpOnly(true)
                 .secure(false)

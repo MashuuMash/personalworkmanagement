@@ -36,7 +36,23 @@ export default function AuthPage() {
   }
 
   const removeAlert = (id) => setAlerts((prev) => prev.filter((a) => a.id !== id))
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const res = await fetch("http://localhost:8080/api/me", {
+          credentials: "include",
+        });
 
+        if (res.ok) {
+          navigate("/workspace");
+        }
+      } catch (err) {
+        console.error("Auth check failed:", err);
+      }
+    };
+
+    checkAuth();
+  }, [navigate]);
   return (
     <div className="min-h-screen flex items-center justify-center 
                     bg-gray-100 dark:bg-gray-900 py-10
