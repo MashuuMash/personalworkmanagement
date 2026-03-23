@@ -22,4 +22,7 @@ public interface TaskRepository extends MongoRepository<Task, Integer> {
 
     long countByCategoryId(String categoryId);
     
+    List<Task> findByUserIdAndParentIdIsNullAndStatus(String userId, String status);
+    
+    List<Task> findByUserIdAndParentIdIsNullAndStatusNot(String userId, String status);
 }

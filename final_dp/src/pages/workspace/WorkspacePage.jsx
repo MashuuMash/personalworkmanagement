@@ -35,7 +35,7 @@ const WorkspacePage = () => {
     const [categories, setCategories] = useState([]);
     const [refreshDetail, setRefreshDetail] = useState(0);
     const [allTaskData, setAllTaskData] = useState([]);
-    
+
 
     // 1. Quản lý Theme (Sáng/Tối)
     /*
@@ -157,29 +157,29 @@ const WorkspacePage = () => {
         }
     };
     const handleUpdateTask = async (taskId, updatedData) => {
-    try {
-        const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(updatedData),
-            credentials: 'include'
-        });
+        try {
+            const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(updatedData),
+                credentials: 'include'
+            });
 
-        if (response.ok) {
-            const updatedTask = await response.json();
-            setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t));
-            
-            // QUAN TRỌNG: Cập nhật lại task đang xem và kích hoạt làm mới lịch sử
-            setSelectedTask(updatedTask); 
-            setRefreshDetail(prev => prev + 1); 
-            
-            setIsModalOpen(false);
-            setTaskToEdit(null);
+            if (response.ok) {
+                const updatedTask = await response.json();
+                setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t));
+
+                // QUAN TRỌNG: Cập nhật lại task đang xem và kích hoạt làm mới lịch sử
+                setSelectedTask(updatedTask);
+                setRefreshDetail(prev => prev + 1);
+
+                setIsModalOpen(false);
+                setTaskToEdit(null);
+            }
+        } catch (error) {
+            console.error("Lỗi cập nhật task:", error);
         }
-    } catch (error) {
-        console.error("Lỗi cập nhật task:", error);
-    }
-};
+    };
     const handleOpenEdit = (task) => {
         setTaskToEdit(task); // Đặt task vào slot chờ sửa
         setIsModalOpen(true); // Mở Modal lên
@@ -199,6 +199,22 @@ const WorkspacePage = () => {
             console.error("Lỗi khi chuyển trạng thái:", error);
         }
     };
+
+    const handleUndo = async () => {
+        try {
+            const response = await fetch("http://localhost:8080/api/tasks/undo", {
+                method: 'POST',
+                credentials: 'include',
+            });
+            if (response.ok) {
+                alert("Đã hoàn tác thành công!");
+                fetchTasks(activeFilter); // Load lại danh sách
+            }
+        } catch (error) {
+            console.error("Lỗi khi hoàn tác:", error);
+        }
+    };
+
     const handleLogout = async () => {
         await fetch("http://localhost:8080/api/logout", { method: "POST", credentials: "include" });
         navigate("/");
@@ -210,37 +226,51 @@ const WorkspacePage = () => {
         color: colorMap[cat.color] || 'bg-blue-400',
         count: cat.taskCount || 0
     }));
-    const fetchTasks = async () => {
-    const taskRes = await fetch("http://localhost:8080/api/tasks/me", { credentials: 'include' });
-    if (taskRes.ok) {
-        const data = await taskRes.json();
-        setTasks(data); // Cập nhật lại toàn bộ danh sách để thấy status IN_PROGRESS
-        setRefreshDetail(prev => prev + 1);
-    }
-};
-const handleImport = async (selectedFile) => {
-    const formData = new FormData();
-    formData.append("file", selectedFile); 
 
-    try {
-        const res = await fetch("http://localhost:8080/api/tasks/import", {
-            method: "POST",
-            body: formData,
-            credentials: 'include' // Để gửi kèm Cookie JWT
-        });
+    const fetchTasks = async (filter = activeFilter) => {
+        // Nếu chọn mục COMPLETED thì gọi API lấy task đã xong, ngược lại lấy task đang làm
+        const endpoint = filter === 'COMPLETED'
+            ? "http://localhost:8080/api/tasks/completed"
+            : "http://localhost:8080/api/tasks/me";
 
-        if (res.ok) {
-            const data = await res.json();
-            alert("Nhập dữ liệu thành công!");
-            // Gọi hàm fetchTasks để cập nhật lại danh sách trên giao diện
-            if (typeof fetchTasks === 'function') fetchTasks(); 
-        } else {
-            console.error("Server trả về lỗi:", res.status);
+        try {
+            const taskRes = await fetch(endpoint, { credentials: 'include' });
+            if (taskRes.ok) {
+                const data = await taskRes.json();
+                setTasks(data);
+                setRefreshDetail(prev => prev + 1);
+            }
+        } catch (error) {
+            console.error("Lỗi tải danh sách task:", error);
         }
-    } catch (error) {
-        console.error("Lỗi kết nối:", error);
-    }
-};
+    };
+    const handleImport = async (selectedFile) => {
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+
+        try {
+            const res = await fetch("http://localhost:8080/api/tasks/import", {
+                method: "POST",
+                body: formData,
+                credentials: 'include' // Để gửi kèm Cookie JWT
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                alert("Nhập dữ liệu thành công!");
+                // Gọi hàm fetchTasks để cập nhật lại danh sách trên giao diện
+                if (typeof fetchTasks === 'function') fetchTasks();
+            } else {
+                console.error("Server trả về lỗi:", res.status);
+            }
+        } catch (error) {
+            console.error("Lỗi kết nối:", error);
+        }
+    };
+    useEffect(() => {
+        fetchTasks(activeFilter);
+    }, [activeFilter]);
+
     const ViewStrategies = {
         GRID: <GridView tasks={displayTasks} allTasks={tasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} />,
         LIST: <ListView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} />,

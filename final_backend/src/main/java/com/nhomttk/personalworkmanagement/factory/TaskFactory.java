@@ -1,6 +1,5 @@
 package com.nhomttk.personalworkmanagement.factory;
 
-import java.util.ArrayList;
 import java.util.Date;
 
 import com.nhomttk.personalworkmanagement.model.Task;
@@ -16,8 +15,6 @@ public class TaskFactory {
         task.setDeadline(deadline);
         task.setPriority(priority != null ? priority : "MEDIUM");
         task.setStatus("TODO");
-        task.setTags(new ArrayList<>());
-
         return task;
     }
 }

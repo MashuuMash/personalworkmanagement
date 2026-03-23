@@ -2,17 +2,17 @@ import React, { useState } from "react";
 import { ChevronLeft, ChevronRight, Inbox, Calendar, Star, Plus, Settings } from 'lucide-react';
 import SettingsPopover from "./SettingsPopover";
 
-const Sidebar = ({ 
-    isCollapsed, 
-    toggleSidebar, 
-    onOpenModal, 
-    onOpenCategoryModal, 
-    onFilterChange, 
+const Sidebar = ({
+    isCollapsed,
+    toggleSidebar,
+    onOpenModal,
+    onOpenCategoryModal,
+    onFilterChange,
     activeFilter,
     categories = [], // Nhận danh sách category từ props
     onLogout,
 }) => {
-    const [isSettingsOpen, setIsSettingsOpen] = useState(false); 
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [theme, setTheme] = useState('light');
 
     return (
@@ -39,7 +39,7 @@ const Sidebar = ({
 
             {/* Nút Tạo Task Mới */}
             <div className="px-4 mb-6">
-                <button 
+                <button
                     onClick={onOpenModal}
                     className={`flex items-center bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg transition-all duration-300 group ${isCollapsed ? 'w-10 h-10 justify-center ml-1' : 'w-full py-3 px-4 justify-start gap-3'}`}
                 >
@@ -53,24 +53,24 @@ const Sidebar = ({
             {/* Navigation chính */}
             <nav className="flex-1 px-4 overflow-x-hidden overflow-y-auto">
                 <div className="space-y-1 mb-8">
-                    <SidebarItem 
-                        icon={<Inbox size={18} />} 
-                        label="Tất cả Task" 
-                        isCollapsed={isCollapsed} 
+                    <SidebarItem
+                        icon={<Inbox size={18} />}
+                        label="Tất cả Task"
+                        isCollapsed={isCollapsed}
                         active={activeFilter === 'ALL'}
                         onClick={() => onFilterChange('ALL')}
                     />
-                    <SidebarItem 
-                        icon={<Calendar size={18} />} 
-                        label="Hôm nay" 
-                        isCollapsed={isCollapsed} 
-                        active={activeFilter === 'TODAY'}
-                        onClick={() => onFilterChange('TODAY')}
+                    <SidebarItem
+                        icon={<Calendar size={18} />}
+                        label="Đã hoàn thành"
+                        active={activeFilter === 'COMPLETED'}
+                        onClick={() => onFilterChange('COMPLETED')}
+                        isCollapsed={isCollapsed}
                     />
-                    <SidebarItem 
-                        icon={<Star size={18} />} 
-                        label="Quan trọng" 
-                        isCollapsed={isCollapsed} 
+                    <SidebarItem
+                        icon={<Star size={18} />}
+                        label="Quan trọng"
+                        isCollapsed={isCollapsed}
                         active={activeFilter === 'IMPORTANT'}
                         onClick={() => onFilterChange('IMPORTANT')}
                     />
@@ -83,9 +83,9 @@ const Sidebar = ({
                             Danh mục
                         </h2>
                         {/* Nút Thêm Danh Mục Mới */}
-                        <Plus 
-                            size={14} 
-                            className="text-gray-400 cursor-pointer hover:text-blue-500 flex-shrink-0 transition-colors" 
+                        <Plus
+                            size={14}
+                            className="text-gray-400 cursor-pointer hover:text-blue-500 flex-shrink-0 transition-colors"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 onOpenCategoryModal();
@@ -95,8 +95,8 @@ const Sidebar = ({
 
                     <div className="space-y-1">
                         {categories.map(cat => (
-                            <div 
-                                key={cat.id} 
+                            <div
+                                key={cat.id}
                                 onClick={() => onFilterChange(`CAT_${cat.id}`)}
                                 className={`flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer group transition-colors ${activeFilter === `CAT_${cat.id}` ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-50 text-gray-600'}`}
                             >
@@ -118,19 +118,19 @@ const Sidebar = ({
             {/* User Profile Section */}
             <div className={`mt-auto border-t border-gray-100 transition-all duration-300 ${isCollapsed ? 'p-2 pt-14' : 'p-4'}`}>
                 <div className="relative flex items-center p-2 rounded-2xl transition-all duration-300 group">
-                    <SettingsPopover 
-                        isOpen={isSettingsOpen} 
-                        onClose={() => setIsSettingsOpen(false)} 
-                        theme={theme} 
+                    <SettingsPopover
+                        isOpen={isSettingsOpen}
+                        onClose={() => setIsSettingsOpen(false)}
+                        theme={theme}
                         setTheme={setTheme}
                         onLogout={onLogout}
                         isCollapsed={isCollapsed}
                     />
-                    <button 
+                    <button
                         onClick={(e) => {
                             e.stopPropagation();
                             setIsSettingsOpen(!isSettingsOpen);
-                        }} 
+                        }}
                         className={`absolute transition-all duration-500 ease-in-out text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl flex items-center justify-center w-11 h-11 ${isCollapsed ? 'top-[-48px] left-1/2 -translate-x-1/2' : 'right-0 top-1/2 -translate-y-1/2'}`}
                     >
                         <Settings size={20} />
@@ -152,7 +152,7 @@ const Sidebar = ({
 }
 
 const SidebarItem = ({ icon, label, count, isCollapsed, active, onClick }) => (
-    <div 
+    <div
         onClick={onClick}
         className={`flex items-center p-3 rounded-xl cursor-pointer transition-all duration-300 ${active ? 'bg-blue-50 text-blue-600 font-bold shadow-sm' : 'text-gray-500 hover:bg-gray-50'} ${isCollapsed ? 'justify-center' : 'justify-between'}`}
     >

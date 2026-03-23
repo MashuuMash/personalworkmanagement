@@ -30,7 +30,7 @@ import com.nhomttk.personalworkmanagement.service.TaskService;
 
 @RestController
 @RequestMapping("/api/tasks")
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true") // Cho phép Frontend (Vite) truy cập
+@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 public class TaskController {
 
     @Autowired
@@ -45,63 +45,66 @@ public class TaskController {
     @Autowired
     private JwtUtil jwtUtil;
 
-    // 1. Lấy danh sách Task của tôi
+    // 1. Lấy danh sách Task chính
     @GetMapping("/me")
     public List<Task> getMyTasks(@CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
         return taskService.getTasksByEmail(email);
     }
 
-    // 2. Thêm mới Task
+    // 2. Thêm mới Task (Luồng: Controller -> Service -> AddTaskCommand -> TaskFactory)
     @PostMapping
     public Task addTask(@RequestBody Task task, @CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
         return taskService.createTask(task, email);
     }
 
-    // 3. Cập nhật Task (Sửa)
+    // 3. Cập nhật Task (Sửa thông tin hoặc trạng thái qua UpdateTaskCommand)
     @PutMapping("/{id}")
     public Task updateTask(@PathVariable Integer id, @RequestBody Task details) {
-        // THAY ĐỔI: Gọi service thay vì gọi repository trực tiếp
         return taskService.updateTask(id, details); 
     }
 
-    // 4. Xóa Task
+    // 4. Xóa Task (Qua DeleteTaskCommand)
     @DeleteMapping("/{id}")
-    public void deleteTask(@PathVariable Integer id) {  
-        // THAY ĐỔI: Gọi service để nó thực hiện log trước khi xóa
+    public ResponseEntity<Void> deleteTask(@PathVariable Integer id) {  
         taskService.deleteTask(id);
+        return ResponseEntity.noContent().build();
     }
+
+    // 5. Chuyển trạng thái kế tiếp (Hỗ trợ Undo trạng thái hoàn thành)
+    @PutMapping("/{taskId}/next")
+    public Task moveToNext(@PathVariable Integer taskId) {
+        try {
+            return taskService.moveTaskToNextStep(taskId);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Lỗi xử lý dữ liệu trạng thái");
+        }
+    }
+
+    // 6. Endpoint hoàn tác (Undo)
+    @PostMapping("/undo")
+    public ResponseEntity<String> undoLastAction() {
+        taskService.undoLastAction();
+        return ResponseEntity.ok("Đã hoàn tác thao tác cuối cùng thành công");
+    }
+
+    // --- Các endpoint bổ trợ khác giữ nguyên ---
 
     @GetMapping("/{taskId}/history")
     public List<TaskHistory> getTaskHistory(@PathVariable Integer taskId) {
         return taskHistoryRepository.findByTaskIdOrderByChangedAtDesc(taskId);
     }
 
-    @PutMapping("/{taskId}/next")
-    public Task moveToNext(@PathVariable Integer taskId) {
-        try {
-            return taskService.moveTaskToNextStep(taskId);
-        } catch (JsonProcessingException e) {
-            // Xử lý lỗi tại đây, ví dụ in ra log
-            e.printStackTrace();
-            throw new RuntimeException("Lỗi xử lý dữ liệu JSON");
-        }
-    }
-
     @GetMapping("/{taskId}/subtasks")
     public List<Task> getSubtasks(@PathVariable Integer taskId) {
-        // Tìm các task có parent_task_id trùng với ID của task hiện tại
         return taskRepository.findByParentId(taskId);
     }
 
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public List<Task> importExcel(
-    @RequestParam("file") MultipartFile file, 
-    @CookieValue(value = "jwttoken") String token // Thêm Cookie để lấy danh tính
-    ) {
+    public List<Task> importExcel(@RequestParam("file") MultipartFile file, @CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
-        // Truyền thêm email vào service để gán userId cho task mới
         return taskService.importTasksFromExcel(file, email); 
     }
 
@@ -109,12 +112,17 @@ public class TaskController {
     public ResponseEntity<byte[]> exportTasks(@CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
         String csvData = taskService.exportTasksToCsv(email);
-    
         byte[] out = csvData.getBytes(StandardCharsets.UTF_8);
     
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=my_tasks.csv")
             .contentType(MediaType.parseMediaType("text/csv"))
             .body(out);
+    }
+
+    @GetMapping("/completed")
+    public List<Task> getCompletedTasks(@CookieValue(value = "jwttoken") String token) {
+        String email = jwtUtil.getEmailFromToken(token);
+        return taskService.getCompletedTasksByEmail(email);
     }
 }
