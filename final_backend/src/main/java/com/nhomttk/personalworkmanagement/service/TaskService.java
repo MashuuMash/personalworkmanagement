@@ -190,15 +190,29 @@ public class TaskService {
         }
         return csv.toString();
     }
+    
     public Task restoreTask(Integer taskId) {
-    Task task = taskRepository.findById(taskId).orElseThrow();
-    String oldStatus = task.getStatus(); // Hiện tại là "DONE"
-    
-    // Đưa về trạng thái trước đó (thường là IN_PROGRESS)
-    task.setStatus("IN_PROGRESS"); 
-    
-    // Thực thi qua Command để ghi log lịch sử bình thường
-    ICommand updateCmd = new UpdateTaskCommand(taskRepository, historyObserver, task, oldStatus);
-    return (Task) taskInvoker.executeCommand(updateCmd);
-}   
+        Task task = taskRepository.findById(taskId).orElseThrow();
+        String oldStatus = task.getStatus();
+
+        // 1. Khôi phục Task chính
+        task.setStatus("IN_PROGRESS");
+        ICommand restoreCmd = new UpdateTaskCommand(taskRepository, historyObserver, task, oldStatus);
+        Task restoredTask = (Task) taskInvoker.executeCommand(restoreCmd);
+
+        // 2. Logic Khôi phục các Subtask con
+        List<Task> subtasks = taskRepository.findByParentId(taskId);
+        for (Task subtask : subtasks) {
+            if ("DONE".equals(subtask.getStatus())) {
+                String oldSubStatus = subtask.getStatus();
+                subtask.setStatus("IN_PROGRESS");
+            
+            // Mỗi Subtask cũng chạy qua Command để đảm bảo ghi Log lịch sử
+            ICommand restoreSubCmd = new UpdateTaskCommand(taskRepository, historyObserver, subtask, oldSubStatus);
+            taskInvoker.executeCommand(restoreSubCmd);
+            }
+        }
+
+        return restoredTask;
+    }  
 }

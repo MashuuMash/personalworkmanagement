@@ -39,7 +39,7 @@ public class CategoryService {
     }
 
     public long getTaskCountByCategory(Integer categoryId) {
-        return taskRepository.countByCategoryId(categoryId);
+        return taskRepository.countByCategoryIdAndParentIdIsNull(categoryId);
     }
 
     public long getTaskCountByCategory(String categoryId) {
@@ -47,14 +47,14 @@ public class CategoryService {
             return 0;
         }
 
-        long count = taskRepository.countByCategoryId(categoryId);
+        long count = taskRepository.countByCategoryIdAndParentIdIsNull(categoryId);
         if (count > 0) {
             return count;
         }
 
         try {
             Integer numericId = Integer.valueOf(categoryId);
-            return taskRepository.countByCategoryId(numericId);
+            return taskRepository.countByCategoryIdAndParentIdIsNull(numericId);
         } catch (NumberFormatException ex) {
             // categoryId không phải số -> chỉ dùng query với chuỗi
             return 0;

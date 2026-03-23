@@ -125,4 +125,8 @@ public class TaskController {
         String email = jwtUtil.getEmailFromToken(token);
         return taskService.getCompletedTasksByEmail(email);
     }
+    @PutMapping("/{id}/restore")
+    public Task restoreTask(@PathVariable Integer id) {
+        return taskService.restoreTask(id);
+    }
 }

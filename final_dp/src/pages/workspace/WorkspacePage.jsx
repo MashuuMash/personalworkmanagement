@@ -35,6 +35,7 @@ const WorkspacePage = () => {
     const [categories, setCategories] = useState([]);
     const [refreshDetail, setRefreshDetail] = useState(0);
     const [allTaskData, setAllTaskData] = useState([]);
+    const [user, setUser] = useState(null);
 
 
     // 1. Quản lý Theme (Sáng/Tối)
@@ -58,6 +59,12 @@ const WorkspacePage = () => {
                 if (!authRes.ok) {
                     navigate("/login");
                     return;
+                }
+
+                const profileRes = await fetch("http://localhost:8080/api/profile", { credentials: 'include' });
+                if (profileRes.ok) {
+                    const userData = await profileRes.json();
+                    setUser(userData); // Lưu { fullName, email } vào state để Sidebar dùng
                 }
 
                 // Bước 2: Nếu OK thì mới lấy task
@@ -215,6 +222,22 @@ const WorkspacePage = () => {
         }
     };
 
+    const handleRestoreTask = async (taskId) => {
+        try {
+            const response = await fetch(`http://localhost:8080/api/tasks/${taskId}/restore`, {
+                method: 'PUT',
+                credentials: 'include',
+            });
+            if (response.ok) {
+                // Lọc bỏ task vừa khôi phục khỏi danh sách "Đã hoàn thành" hiện tại
+                setTasks(prev => prev.filter(t => t.id !== taskId));
+                setRefreshDetail(prev => prev + 1);
+            }
+        } catch (error) {
+            console.error("Lỗi khi khôi phục task:", error);
+        }
+    };
+
     const handleLogout = async () => {
         await fetch("http://localhost:8080/api/logout", { method: "POST", credentials: "include" });
         navigate("/");
@@ -272,8 +295,8 @@ const WorkspacePage = () => {
     }, [activeFilter]);
 
     const ViewStrategies = {
-        GRID: <GridView tasks={displayTasks} allTasks={tasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} />,
-        LIST: <ListView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} />,
+        GRID: <GridView tasks={displayTasks} allTasks={tasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} onRestore={handleRestoreTask} />,
+        LIST: <ListView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} onRestore={handleRestoreTask} />,
         CALENDAR: <CalendarView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} />
     };
     return (
@@ -292,6 +315,7 @@ const WorkspacePage = () => {
                 onLogout={handleLogout}
                 theme={theme}
                 setTheme={setTheme}
+                user={user}
             />
 
             <main className="flex-1 flex flex-col h-full overflow-hidden">

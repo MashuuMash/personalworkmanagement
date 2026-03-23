@@ -11,9 +11,19 @@ const Sidebar = ({
     activeFilter,
     categories = [], // Nhận danh sách category từ props
     onLogout,
+    user,
 }) => {
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [theme, setTheme] = useState('light');
+
+    const getInitials = (name) => {
+        if (!name) return "??";
+        const words = name.trim().split(/\s+/);
+        if (words.length === 1) return words[0].charAt(0).toUpperCase();
+
+        // Lấy chữ cái đầu của từ đầu tiên và từ cuối cùng
+        return (words[0].charAt(0) + words[words.length - 1].charAt(0)).toUpperCase();
+    };
 
     return (
         <div className={`h-screen bg-white border-r border-gray-200 transition-all duration-300 relative flex flex-col ${isCollapsed ? 'w-20' : 'w-72'} `}>
@@ -126,6 +136,8 @@ const Sidebar = ({
                         onLogout={onLogout}
                         isCollapsed={isCollapsed}
                     />
+
+                    {/* Nút Settings */}
                     <button
                         onClick={(e) => {
                             e.stopPropagation();
@@ -136,13 +148,21 @@ const Sidebar = ({
                         <Settings size={20} />
                     </button>
 
+                    {/* Thông tin người dùng */}
                     <div className="flex items-center min-w-0 overflow-hidden shrink-0">
-                        <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-[10px] font-bold shadow-sm ml-1.5">
-                            JD
+                        {/* AVATAR: Tự động lấy chữ cái đầu từ fullName */}
+                        <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-green-600 flex items-center justify-center text-white text-[10px] font-bold shadow-sm ml-1.5 uppercase">
+                            {getInitials(user?.fullName)}
                         </div>
+
+                        {/* TÊN NGƯỜI DÙNG: Hiển thị fullName từ Database */}
                         <div className={`flex flex-col transition-all duration-300 ease-in-out ${isCollapsed ? 'w-0 opacity-0 invisible ml-0' : 'w-auto opacity-100 visible ml-3'}`}>
-                            <span className="text-sm font-bold text-gray-800 whitespace-nowrap">John Doe</span>
-                            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider whitespace-nowrap">SV Năm 3</span>
+                            <span className="text-sm font-bold text-gray-800 whitespace-nowrap truncate max-w-[140px]">
+                                {user?.fullName || "Người dùng"}
+                            </span>
+                            <span className="text-[10px] text-gray-400 font-medium truncate max-w-[140px]">
+                                {user?.email}
+                            </span>
                         </div>
                     </div>
                 </div>

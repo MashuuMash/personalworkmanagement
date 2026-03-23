@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.nhomttk.personalworkmanagement.dto.AuthResponse;
 import com.nhomttk.personalworkmanagement.dto.LoginRequest;
 import com.nhomttk.personalworkmanagement.dto.RegisterRequest;
+import com.nhomttk.personalworkmanagement.repository.UserRepository;
 import com.nhomttk.personalworkmanagement.service.JwtUtil;
 import com.nhomttk.personalworkmanagement.service.LoginService;
 import com.nhomttk.personalworkmanagement.service.RegisterService;
@@ -29,6 +30,9 @@ public class AuthController {
     private final RegisterService registerService;
     private final LoginService loginService;
     private final JwtUtil jwtUtil;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
     public AuthController(RegisterService registerService, LoginService loginService, JwtUtil jwtUtil) {
@@ -107,5 +111,21 @@ public class AuthController {
                 .sameSite("None")
                 .build();
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(new AuthResponse("success", "Đã đăng xuất"));
+    }
+
+    @GetMapping("/profile")
+    public ResponseEntity<?> getMyProfile(@CookieValue(value = "jwttoken", required = false) String token) {
+        if (token == null || !jwtUtil.validateToken(token)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        String email = jwtUtil.getEmailFromToken(token);
+    
+            return userRepository.findByEmail(email)
+                .map(user -> {
+                    user.setHashedPassword(null); 
+                    return ResponseEntity.ok(user);
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 }

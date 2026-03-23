@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { Clock, CheckCircle, MoreVertical } from 'lucide-react';
+import { Clock, CheckCircle, MoreVertical, RotateCcw } from 'lucide-react';
 
-const Taskcard = ({ task, onClick, categories, refreshTrigger}) => { // 1. Nhận thêm props categories
+const Taskcard = ({ task, onClick, categories, refreshTrigger, onRestore }) => { // 1. Nhận thêm props categories
   const PRIORITY_MAP = {
     HIGH: { bg: "bg-red-50", text: "text-red-600", border: "border-red-100", dot: "bg-red-500" },
     MEDIUM: { bg: "bg-amber-50", text: "text-amber-600", border: "border-amber-100", dot: "bg-amber-500" },
@@ -11,9 +11,9 @@ const Taskcard = ({ task, onClick, categories, refreshTrigger}) => { // 1. Nhậ
   const currentStyle = PRIORITY_MAP[task.priority] || PRIORITY_MAP.LOW;
 
   // 2. Tìm thông tin Category dựa trên ID trong task
-  const categoryInfo = categories?.find(c => String(c.id) === String(task.categoryId)) || { 
-    name: "General", 
-    color: "bg-gray-400" 
+  const categoryInfo = categories?.find(c => String(c.id) === String(task.categoryId)) || {
+    name: "General",
+    color: "bg-gray-400"
   };
 
   const getStatusColor = () => {
@@ -23,22 +23,22 @@ const Taskcard = ({ task, onClick, categories, refreshTrigger}) => { // 1. Nhậ
   };
   const [subtaskCount, setSubtaskCount] = useState({ total: 0, done: 0 });
 
-useEffect(() => {
+  useEffect(() => {
     // Mỗi card tự đi hỏi Server: "Tôi có bao nhiêu con?"
     fetch(`http://localhost:8080/api/tasks/${task.id}/subtasks`, { credentials: 'include' })
-        .then(res => res.json())
-        .then(data => {
-            setSubtaskCount({
-                total: data.length,
-                done: data.filter(s => s.status === 'DONE').length
-            });
+      .then(res => res.json())
+      .then(data => {
+        setSubtaskCount({
+          total: data.length,
+          done: data.filter(s => s.status === 'DONE').length
         });
-}, [task.id, task.status, refreshTrigger]);
+      });
+  }, [task.id, task.status, refreshTrigger]);
 
-const calculateProgress = () => {
+  const calculateProgress = () => {
     if (subtaskCount.total === 0) return task.status === 'DONE' ? 100 : 0;
     return Math.round((subtaskCount.done / subtaskCount.total) * 100);
-};
+  };
   const progressPercent = calculateProgress();
   return (
     <div onClick={() => onClick(task)} className="group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col h-full">
@@ -60,26 +60,34 @@ const calculateProgress = () => {
 
       {/* Progress Section */}
       <div className="mb-5 space-y-2">
-      <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest text-gray-400">
+        <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest text-gray-400">
           <span>{progressPercent === 100 ? 'COMPLETED' : 'PROGRESS'}</span>
           <span>{progressPercent}%</span> {/* Hiển thị con số thực tế */}
+        </div>
+        <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+          <div
+            className={`h-full ${getStatusColor()} transition-all duration-500 ease-out`}
+            style={{ width: `${progressPercent}%` }} // Thanh bar chạy theo % thực
+          ></div>
+        </div>
       </div>
-      <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-        <div 
-          className={`h-full ${getStatusColor()} transition-all duration-500 ease-out`}
-          style={{ width: `${progressPercent}%` }} // Thanh bar chạy theo % thực
-        ></div>
-      </div>
-    </div>
 
       <div className="flex items-center justify-between mt-auto pt-3 border-t border-gray-50">
         <div className="flex items-center gap-1 text-[11px] font-medium text-gray-400">
           <Clock size={12} />
           <span>{task.deadline ? new Date(task.deadline).toLocaleDateString('vi-VN') : 'No date'}</span>
         </div>
-        
+
         {task.status === 'DONE' && (
-          <CheckCircle size={14} className="text-green-500" />
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onRestore(task.id);
+            }}
+            className="absolute top-2 right-2 p-2 bg-white/80 backdrop-blur-sm text-blue-600 rounded-full shadow-md hover:bg-blue-600 hover:text-white transition-all"
+          >
+            <RotateCcw size={14} />
+          </button>
         )}
       </div>
     </div>
