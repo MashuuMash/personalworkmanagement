@@ -23,7 +23,6 @@ import com.nhomttk.personalworkmanagement.service.TokenManager;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 public class AuthController {
 
     private final RegisterService registerService;

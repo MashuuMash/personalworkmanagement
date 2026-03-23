@@ -30,7 +30,10 @@ import com.nhomttk.personalworkmanagement.service.TaskService;
 
 @RestController
 @RequestMapping("/api/tasks")
+<<<<<<< Updated upstream
 @CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
+=======
+>>>>>>> Stashed changes
 public class TaskController {
 
     @Autowired
