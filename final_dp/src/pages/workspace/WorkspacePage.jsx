@@ -284,10 +284,13 @@ const WorkspacePage = () => {
                 handleOpenEdit(restoredTask);
 
                 // Thông báo nhắc nhở
-                alert("Đã khôi phục thành công. Vui lòng đặt hạn chót mới cho công việc này!");
+                toast.success("Đã khôi phục thành công! Vui lòng đặt hạn chót mới.", {
+                duration: 4000,
+            });
             }
         } catch (error) {
             console.error("Lỗi khi khôi phục task:", error);
+            toast.error("Đã xảy ra lỗi kết nối.");
         }
     };
 
