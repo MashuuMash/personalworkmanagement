@@ -1,21 +1,23 @@
 package com.nhomttk.personalworkmanagement.command;
 
+import org.springframework.context.ApplicationEventPublisher;
+
+import com.nhomttk.personalworkmanagement.event.TaskActionEvent;
 import com.nhomttk.personalworkmanagement.factory.TaskFactory;
 import com.nhomttk.personalworkmanagement.model.Task;
-import com.nhomttk.personalworkmanagement.observer.HistoryObserver;
 import com.nhomttk.personalworkmanagement.repository.TaskRepository;
 
 public class AddTaskCommand implements ICommand {
     private final TaskRepository repository;
-    private final HistoryObserver historyObserver;
+    private final ApplicationEventPublisher eventPublisher;
     private final Task taskDto;
     private final String userId;
     private final Integer nextId;
     private Task savedTask;
 
-    public AddTaskCommand(TaskRepository repository, HistoryObserver observer, Task taskDto, String userId, Integer nextId) {
+    public AddTaskCommand(TaskRepository repository, ApplicationEventPublisher publisher, Task taskDto, String userId, Integer nextId) {
         this.repository = repository;
-        this.historyObserver = observer;
+        this.eventPublisher = publisher;
         this.taskDto = taskDto;
         this.userId = userId;
         this.nextId = nextId;
@@ -23,14 +25,12 @@ public class AddTaskCommand implements ICommand {
 
     @Override
     public Object execute() {
-        // 1. Sử dụng Factory để tạo Task chuẩn
         Task newTask = TaskFactory.createTask(
             taskDto.getTitle(), taskDto.getDescription(), userId,
             taskDto.getCategoryId(), taskDto.getDeadline(), taskDto.getPriority()
         );
         newTask.setId(nextId);
 
-        // 2. Xử lý logic Subtask và Task cha
         if (taskDto.getParentId() != null) {
             newTask.setParentId(taskDto.getParentId());
             repository.findById(taskDto.getParentId()).ifPresent(parent -> {
@@ -38,17 +38,17 @@ public class AddTaskCommand implements ICommand {
                     String oldParentStatus = parent.getStatus();
                     parent.setStatus("IN_PROGRESS");
                     repository.save(parent);
-                    // Ghi log cho Task cha qua Observer
-                    historyObserver.onTaskAction(parent, "UPDATE_STATUS", oldParentStatus, "IN_PROGRESS");
+                    // Phát sự kiện cập nhật trạng thái cho Task cha
+                    eventPublisher.publishEvent(new TaskActionEvent(parent, "UPDATE_STATUS", oldParentStatus, "IN_PROGRESS"));
                 }
             });
         }
 
         this.savedTask = repository.save(newTask);
 
-        // 3. Ghi log lịch sử cho chính Task vừa tạo
         String action = (savedTask.getParentId() != null) ? "ADD_SUBTASK" : "CREATE_TASK";
-        historyObserver.onTaskAction(savedTask, action, null, "TODO");
+        // Phát sự kiện tạo task mới
+        eventPublisher.publishEvent(new TaskActionEvent(savedTask, action, null, "TODO"));
 
         return savedTask;
     }

@@ -11,6 +11,7 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
@@ -19,14 +20,14 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.nhomttk.personalworkmanagement.adapter.ExcelTaskAdapter;
-import com.nhomttk.personalworkmanagement.command.AddTaskCommand; // Import ICommand và các Concrete Commands
+import com.nhomttk.personalworkmanagement.command.AddTaskCommand;
 import com.nhomttk.personalworkmanagement.command.DeleteTaskCommand;
 import com.nhomttk.personalworkmanagement.command.ICommand;
 import com.nhomttk.personalworkmanagement.command.TaskInvoker;
 import com.nhomttk.personalworkmanagement.command.UpdateTaskCommand;
+import com.nhomttk.personalworkmanagement.event.TaskActionEvent; // Thêm import event
 import com.nhomttk.personalworkmanagement.model.Task;
 import com.nhomttk.personalworkmanagement.model.User;
-import com.nhomttk.personalworkmanagement.observer.HistoryObserver;
 import com.nhomttk.personalworkmanagement.repository.TaskRepository;
 import com.nhomttk.personalworkmanagement.repository.UserRepository;
 
@@ -43,7 +44,7 @@ public class TaskService {
     private MongoTemplate mongoTemplate;
     
     @Autowired
-    private HistoryObserver historyObserver;
+    private ApplicationEventPublisher eventPublisher;
 
     @Autowired
     private ExcelTaskAdapter excelAdapter;
@@ -51,71 +52,55 @@ public class TaskService {
     @Autowired
     private TaskInvoker taskInvoker;
 
-    // 1. Lấy Task chưa hoàn thành và Task đã hoàn thành
+    // --- CÁC HÀM GET, CREATE, UPDATE, DELETE GIỮ NGUYÊN NHƯ VỪA CẬP NHẬT ---
     public List<Task> getTasksByEmail(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng"));
+        User user = userRepository.findByEmail(email).orElseThrow();
         return taskRepository.findByUserIdAndParentIdIsNullAndStatusNot(user.getId(), "DONE");
     }
 
     public List<Task> getCompletedTasksByEmail(String email) {
         User user = userRepository.findByEmail(email).orElseThrow();
-        // Chỉ lấy task chính và status là DONE
         return taskRepository.findByUserIdAndParentIdIsNullAndStatus(user.getId(), "DONE");
     }
-    // 2. Tạo Task mới - Áp dụng Command + Factory
+
     public Task createTask(Task taskDto, String email) {
         User user = userRepository.findByEmail(email).orElseThrow();
         Integer nextId = generateNextId();
-        
-        // Đóng gói logic khởi tạo và xử lý subtask vào AddTaskCommand
-        ICommand addCmd = new AddTaskCommand(taskRepository, historyObserver, taskDto, user.getId(), nextId);
+        ICommand addCmd = new AddTaskCommand(taskRepository, eventPublisher, taskDto, user.getId(), nextId);
         return (Task) taskInvoker.executeCommand(addCmd);
     }
 
-    // 3. Chuyển trạng thái - Áp dụng Command + State + Observer
     public Task moveTaskToNextStep(Integer taskId) throws JsonProcessingException {
         Task task = taskRepository.findById(taskId).orElseThrow();
         String oldStatus = task.getStatus();
-        
-        // State Pattern xử lý chuyển đổi trạng thái bên trong model Task
         task.nextState();
-        
-        // Đóng gói hành động cập nhật và hỗ trợ Undo vào UpdateTaskCommand
-        ICommand updateCmd = new UpdateTaskCommand(taskRepository, historyObserver, task, oldStatus);
+        ICommand updateCmd = new UpdateTaskCommand(taskRepository, eventPublisher, task, oldStatus);
         return (Task) taskInvoker.executeCommand(updateCmd);
     }
 
-    // 4. Xóa Task - Áp dụng Command
     public void deleteTask(Integer taskId) {
-        ICommand deleteCmd = new DeleteTaskCommand(taskRepository, historyObserver, taskId);
+        ICommand deleteCmd = new DeleteTaskCommand(taskRepository, eventPublisher, taskId);
         taskInvoker.executeCommand(deleteCmd);
     }
 
-    // 5. Cập nhật thông tin chi tiết Task
     public Task updateTask(Integer taskId, Task details) {
         Task task = taskRepository.findById(taskId).orElseThrow();
         String oldStatus = task.getStatus();
-
-        // Cập nhật các trường thông tin từ DTO
         task.setTitle(details.getTitle());
         task.setDescription(details.getDescription());
         task.setPriority(details.getPriority());
         task.setDeadline(details.getDeadline());
         task.setCategoryId(details.getCategoryId());
-        
         if (details.getStatus() != null) task.setStatus(details.getStatus());
-
-        ICommand updateCmd = new UpdateTaskCommand(taskRepository, historyObserver, task, oldStatus);
+        ICommand updateCmd = new UpdateTaskCommand(taskRepository, eventPublisher, task, oldStatus);
         return (Task) taskInvoker.executeCommand(updateCmd);
     }
 
-    // 6. Tính năng Hoàn tác (Undo)
     public void undoLastAction() {
         taskInvoker.undo();
     }
 
-    // 7. Import Task (Adapter Pattern) - Giữ nguyên logic bổ trợ
+    // --- KHÔI PHỤC HÀM IMPORT VÀ CẬP NHẬT LOGIC EVENT ---
     public List<Task> importTasksFromExcel(MultipartFile file, String email) {
         try {
             User user = userRepository.findByEmail(email).orElseThrow();
@@ -132,9 +117,14 @@ public class TaskService {
                 if (t.getParentId() == null) {
                     currentParent = taskRepository.save(t);
                     savedTasks.add(currentParent);
+                    // Phát event cho Task chính mới import
+                    eventPublisher.publishEvent(new TaskActionEvent(currentParent, "IMPORT_TASK", null, currentParent.getStatus()));
                 } else if (currentParent != null) {
                     t.setParentId(currentParent.getId());
-                    savedTasks.add(taskRepository.save(t));
+                    Task savedSub = taskRepository.save(t);
+                    savedTasks.add(savedSub);
+                    // Phát event cho Subtask mới import
+                    eventPublisher.publishEvent(new TaskActionEvent(savedSub, "IMPORT_SUBTASK", null, savedSub.getStatus()));
                 }
             }
             return savedTasks;
@@ -143,7 +133,27 @@ public class TaskService {
         }
     }
 
-    // --- Các hàm Helper giữ nguyên ---
+    // --- HÀM RESTORE TASK ---
+    public Task restoreTask(Integer taskId) {
+        Task task = taskRepository.findById(taskId).orElseThrow();
+        String oldStatus = task.getStatus();
+        task.setStatus("IN_PROGRESS");
+        ICommand restoreCmd = new UpdateTaskCommand(taskRepository, eventPublisher, task, oldStatus);
+        Task restoredTask = (Task) taskInvoker.executeCommand(restoreCmd);
+
+        List<Task> subtasks = taskRepository.findByParentId(taskId);
+        for (Task subtask : subtasks) {
+            if ("DONE".equals(subtask.getStatus())) {
+                String oldSubStatus = subtask.getStatus();
+                subtask.setStatus("IN_PROGRESS");
+                ICommand restoreSubCmd = new UpdateTaskCommand(taskRepository, eventPublisher, subtask, oldSubStatus);
+                taskInvoker.executeCommand(restoreSubCmd);
+            }
+        }
+        return restoredTask;
+    }
+
+    // --- CÁC HÀM HELPER (ID, PARSE, EXPORT) GIỮ NGUYÊN ---
     private Integer generateNextId() {
         Query query = new Query().with(Sort.by(Sort.Direction.DESC, "id")).limit(1);
         Task lastTask = mongoTemplate.findOne(query, Task.class);
@@ -169,7 +179,6 @@ public class TaskService {
         List<Task> parentTasks = getTasksByEmail(email);
         StringBuilder csv = new StringBuilder("\uFEFF");
         csv.append("Loại,ID,Tiêu đề,Trạng thái,Độ ưu tiên,Hạn chót,Mô tả\n");
-
         for (Task parent : parentTasks) {
             csv.append("TASK CHÍNH,").append(parent.getId()).append(",")
                .append("\"").append(parent.getTitle()).append("\",")
@@ -190,29 +199,4 @@ public class TaskService {
         }
         return csv.toString();
     }
-    
-    public Task restoreTask(Integer taskId) {
-        Task task = taskRepository.findById(taskId).orElseThrow();
-        String oldStatus = task.getStatus();
-
-        // 1. Khôi phục Task chính
-        task.setStatus("IN_PROGRESS");
-        ICommand restoreCmd = new UpdateTaskCommand(taskRepository, historyObserver, task, oldStatus);
-        Task restoredTask = (Task) taskInvoker.executeCommand(restoreCmd);
-
-        // 2. Logic Khôi phục các Subtask con
-        List<Task> subtasks = taskRepository.findByParentId(taskId);
-        for (Task subtask : subtasks) {
-            if ("DONE".equals(subtask.getStatus())) {
-                String oldSubStatus = subtask.getStatus();
-                subtask.setStatus("IN_PROGRESS");
-            
-            // Mỗi Subtask cũng chạy qua Command để đảm bảo ghi Log lịch sử
-            ICommand restoreSubCmd = new UpdateTaskCommand(taskRepository, historyObserver, subtask, oldSubStatus);
-            taskInvoker.executeCommand(restoreSubCmd);
-            }
-        }
-
-        return restoredTask;
-    }  
 }

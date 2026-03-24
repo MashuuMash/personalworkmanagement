@@ -1,25 +1,27 @@
 package com.nhomttk.personalworkmanagement.command;
 
-import com.nhomttk.personalworkmanagement.observer.HistoryObserver;
+import org.springframework.context.ApplicationEventPublisher;
+
+import com.nhomttk.personalworkmanagement.event.TaskActionEvent;
 import com.nhomttk.personalworkmanagement.repository.TaskRepository;
 
 public class DeleteTaskCommand implements ICommand {
     private final TaskRepository repository;
-    private final HistoryObserver historyObserver;
+    private final ApplicationEventPublisher eventPublisher;
     private final Integer taskId;
 
-    public DeleteTaskCommand(TaskRepository repository, HistoryObserver observer, Integer taskId) {
+    public DeleteTaskCommand(TaskRepository repository, ApplicationEventPublisher publisher, Integer taskId) {
         this.repository = repository;
-        this.historyObserver = observer;
+        this.eventPublisher = publisher;
         this.taskId = taskId;
     }
 
     @Override
     public Object execute() {
         repository.findById(taskId).ifPresent(task -> {
-            // Ghi log trước khi xóa
             String action = (task.getParentId() != null) ? "DELETE_SUBTASK" : "DELETE_TASK";
-            historyObserver.onTaskAction(task, action, task.getStatus(), null);
+            // Phát sự kiện xóa task
+            eventPublisher.publishEvent(new TaskActionEvent(task, action, task.getStatus(), null));
         });
         
         repository.deleteById(taskId);
@@ -28,5 +30,6 @@ public class DeleteTaskCommand implements ICommand {
 
     @Override
     public void undo() {
+        // Command này hiện tại chưa hỗ trợ undo dữ liệu đã xóa hoàn toàn
     }
 }
