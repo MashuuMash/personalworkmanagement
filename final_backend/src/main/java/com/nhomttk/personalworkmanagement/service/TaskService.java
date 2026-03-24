@@ -137,7 +137,10 @@ public class TaskService {
     public Task restoreTask(Integer taskId) {
         Task task = taskRepository.findById(taskId).orElseThrow();
         String oldStatus = task.getStatus();
+
         task.setStatus("IN_PROGRESS");
+        task.setDeadline(null);
+        
         ICommand restoreCmd = new UpdateTaskCommand(taskRepository, eventPublisher, task, oldStatus);
         Task restoredTask = (Task) taskInvoker.executeCommand(restoreCmd);
 

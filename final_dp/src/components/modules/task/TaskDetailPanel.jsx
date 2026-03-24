@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   X, Trash2, CheckCircle, Clock, Tag,
   History, CalendarDays, AlignLeft, Layout,
@@ -6,11 +6,12 @@ import {
 } from "lucide-react";
 
 // Thêm onComplete và onDelete vào props
-const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshTrigger, onRefreshWorkspace }) => {
+const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshTrigger, onRefreshWorkspace, categories }) => {
   const [history, setHistory] = useState([]);
   const [subtasks, setSubtasks] = useState([]);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
   const [isAddingSubtask, setIsAddingSubtask] = useState(false);
+  const panelRef = useRef(null);
 
   // Hệ thống màu sắc
   const PRIORITY_MAP = {
@@ -79,33 +80,33 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
 
   // Hàm 2: Check/Uncheck Subtask (Toggle Status)
   const handleToggleSubtask = async (sub) => {
-  const newStatus = sub.status === 'DONE' ? 'TODO' : 'DONE';
-  
-  try {
-    const res = await fetch(`http://localhost:8080/api/tasks/${sub.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...sub, status: newStatus }), // Ép trạng thái mới
-      credentials: 'include'
-    });
+    const newStatus = sub.status === 'DONE' ? 'TODO' : 'DONE';
 
-    if (res.ok) {
-      const updatedSub = await res.json();
-      const newSubtasks = subtasks.map(s => s.id === sub.id ? updatedSub : s);
-      setSubtasks(newSubtasks);
-      fetchHistory(); // Cập nhật timeline ngay
-      if (onRefreshWorkspace) onRefreshWorkspace();
-      
-      // Kiểm tra để hoàn thành cha
-      if (newStatus === 'DONE') {
-        const allDone = newSubtasks.every(s => s.status === 'DONE');
-        if (allDone && newSubtasks.length > 0 && task.status !== 'DONE') {
-          onComplete();
+    try {
+      const res = await fetch(`http://localhost:8080/api/tasks/${sub.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...sub, status: newStatus }), // Ép trạng thái mới
+        credentials: 'include'
+      });
+
+      if (res.ok) {
+        const updatedSub = await res.json();
+        const newSubtasks = subtasks.map(s => s.id === sub.id ? updatedSub : s);
+        setSubtasks(newSubtasks);
+        fetchHistory(); // Cập nhật timeline ngay
+        if (onRefreshWorkspace) onRefreshWorkspace();
+
+        // Kiểm tra để hoàn thành cha
+        if (newStatus === 'DONE') {
+          const allDone = newSubtasks.every(s => s.status === 'DONE');
+          if (allDone && newSubtasks.length > 0 && task.status !== 'DONE') {
+            onComplete();
+          }
         }
       }
-    }
-  } catch (err) { console.error(err); }
-};
+    } catch (err) { console.error(err); }
+  };
 
   // Hàm 3: Xóa Subtask
   const handleDeleteSubtask = async (subId) => {
@@ -128,25 +129,42 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
   const fetchSubtasks = async () => {
     if (!task?.id) return;
     try {
-        const res = await fetch(`http://localhost:8080/api/tasks/${task.id}/subtasks`, { credentials: 'include' });
-        const data = await res.json();
-        setSubtasks(data);
+      const res = await fetch(`http://localhost:8080/api/tasks/${task.id}/subtasks`, { credentials: 'include' });
+      const data = await res.json();
+      setSubtasks(data);
     } catch (err) {
-        console.error("Lỗi lấy subtasks:", err);
+      console.error("Lỗi lấy subtasks:", err);
     }
-};
+  };
 
   useEffect(() => {
-        if (task?.id) {
-            fetchSubtasks(); // Hàm fetch subtasks của bạn
-            fetchHistory();  // Hàm fetch history của bạn
-        }
-    }, [task?.id, refreshTrigger]);
+    if (task?.id) {
+      fetchSubtasks(); // Hàm fetch subtasks của bạn
+      fetchHistory();  // Hàm fetch history của bạn
+    }
+  }, [task?.id, refreshTrigger]);
+
+  useEffect(() => {
+        const handleClickOutside = (event) => {
+            // Nếu bấm ra ngoài vùng panelRef và task đang mở thì đóng
+            if (task && panelRef.current && !panelRef.current.contains(event.target)) {
+                onClose();
+            }
+        };
+
+        // Đăng ký sự kiện
+        document.addEventListener("mousedown", handleClickOutside);
+        
+        // SỬA TẠI ĐÂY: Dùng removeEventListener thay vì remove
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, [task, onClose]);
 
   if (!task) return null;
 
-return (
-    <div className="fixed right-0 top-0 w-[420px] h-full bg-white border-l border-gray-200 shadow-2xl z-[100] flex flex-col animate-in slide-in-from-right duration-300">
+  return (
+    <div ref={panelRef} className="fixed right-0 top-0 w-[420px] h-full bg-white border-l border-gray-200 shadow-2xl z-[100] flex flex-col animate-in slide-in-from-right duration-300">
 
       {/* Header */}
       <div className="p-6 border-b border-gray-50 flex justify-between items-start bg-white">
@@ -158,18 +176,18 @@ return (
           <h2 className="text-xl font-black text-gray-800 uppercase tracking-tight">Chi tiết công việc</h2>
         </div>
         <div className="flex items-center gap-2">
-            <button
-              onClick={() => onEdit(task)}
-              className="p-2 hover:bg-blue-50 rounded-xl transition-all text-gray-400 hover:text-blue-600"
-            >
-              <Edit3 size={20} />
-            </button>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-xl transition-all text-gray-400 hover:text-gray-600 hover:rotate-90"
-            >
-              <X size={20} />
-            </button>
+          <button
+            onClick={() => onEdit(task)}
+            className="p-2 hover:bg-blue-50 rounded-xl transition-all text-gray-400 hover:text-blue-600"
+          >
+            <Edit3 size={20} />
+          </button>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-gray-100 rounded-xl transition-all text-gray-400 hover:text-gray-600 hover:rotate-90"
+          >
+            <X size={20} />
+          </button>
         </div>
       </div>
 
@@ -180,7 +198,7 @@ return (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             <span className="px-3 py-1 rounded-lg bg-blue-50 text-blue-600 text-[10px] font-bold uppercase border border-blue-100">
-              {task.categoryId || "General"}
+              {categories?.find(c => String(c.id) === String(task.categoryId))?.name || "General"}
             </span>
           </div>
           <h3 className="text-2xl font-bold text-gray-800 leading-tight">
@@ -301,15 +319,13 @@ return (
 
               return (
                 <div key={h.id} className="relative pl-6">
-                  <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full border-4 border-white shadow-sm transition-colors ${
-                    isSubtaskAction ? 'bg-purple-500' : 'bg-blue-500'
-                  }`}></div>
+                  <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full border-4 border-white shadow-sm transition-colors ${isSubtaskAction ? 'bg-purple-500' : 'bg-blue-500'
+                    }`}></div>
 
                   <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:border-blue-100 transition-all">
                     <div className="flex justify-between items-start mb-2">
-                      <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                        isSubtaskAction ? 'bg-purple-50 text-purple-600' : 'bg-blue-50 text-blue-600'
-                      }`}>
+                      <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${isSubtaskAction ? 'bg-purple-50 text-purple-600' : 'bg-blue-50 text-blue-600'
+                        }`}>
                         {h.action.replace('_', ' ')}
                       </span>
                       <span className="text-[10px] text-gray-400 font-medium">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { Toaster, toast } from 'react-hot-toast';
 import Sidebar from "../../components/modules/workspace/Sidebar";
 import Toolbar from "../../components/modules/workspace/Toolbar";
 import GridView from "../../components/modules/workspace/views/GridView";
@@ -9,6 +10,7 @@ import TaskModal from "../../components/modules/task/TaskModal";
 import TaskDetailPanel from "../../components/modules/task/TaskDetailPanel";
 import FilterPanel from "../../components/modules/workspace/FilterPanel";
 import CategoryModal from "../../components/modules/workspace/CategoryModal";
+import WelcomeModal from "../../components/modules/workspace/WelcomeModal";
 
 const colorMap = {
     'blue': 'bg-blue-400',
@@ -36,6 +38,8 @@ const WorkspacePage = () => {
     const [refreshDetail, setRefreshDetail] = useState(0);
     const [allTaskData, setAllTaskData] = useState([]);
     const [user, setUser] = useState(null);
+    const [isWelcomeOpen, setIsWelcomeOpen] = useState(false);
+    const [hasShownWelcome, setHasShownWelcome] = useState(false);
 
 
     // 1. Quản lý Theme (Sáng/Tối)
@@ -89,7 +93,7 @@ const WorkspacePage = () => {
         initWorkspace();
     }, [navigate]);
 
-    // 3. Logic Lọc & Tìm kiếm (Strategy Pattern)
+    // 3. Logic Lọc sidebar
     const SidebarStrategies = {
         ALL: (ts) => ts,
         TODAY: (ts) => {
@@ -145,23 +149,64 @@ const WorkspacePage = () => {
         }
     };
 
-    const handleDeleteTask = async (taskId) => {
-        if (!window.confirm("Bạn có chắc chắn muốn xóa công việc này?")) return;
-
+    const performDelete = async (taskId) => {
         try {
             const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
-                method: "DELETE",
-                credentials: 'include'
+                method: 'DELETE',
+                credentials: 'include',
             });
+
             if (response.ok) {
-                setTasks(tasks.filter(t => t.id !== taskId));
-                setSelectedTask(null);
+                setTasks(prev => prev.filter(t => t.id !== taskId));
+                setSelectedTask(null); // Đóng panel chi tiết nếu đang mở
+                toast.success("Đã xóa công việc thành công!");
             } else {
-                alert("Không thể xóa task. Vui lòng thử lại!");
+                toast.error("Không thể xóa công việc này.");
             }
         } catch (error) {
             console.error("Lỗi xóa task:", error);
+            toast.error("Đã xảy ra lỗi hệ thống.");
         }
+    };
+
+    // Hàm chính được gọi từ giao diện
+    const handleDeleteTask = (taskId) => {
+        toast((t) => (
+            <div className="flex flex-col gap-3 min-w-[250px]">
+                <div className="flex items-center gap-2 text-red-600">
+                    <span className="font-bold text-sm">Xác nhận xóa?</span>
+                </div>
+                <p className="text-xs text-gray-500">
+                    Hành động này không thể hoàn tác. Bạn có chắc chắn muốn xóa không?
+                </p>
+                <div className="flex gap-2 justify-end mt-2">
+                    <button
+                        onClick={() => toast.dismiss(t.id)}
+                        className="px-3 py-1.5 text-xs font-semibold text-gray-500 hover:bg-gray-100 rounded-xl transition-colors"
+                    >
+                        Hủy bỏ
+                    </button>
+                    <button
+                        onClick={() => {
+                            toast.dismiss(t.id);
+                            performDelete(taskId);
+                        }}
+                        className="px-4 py-1.5 text-xs font-bold bg-red-500 text-white hover:bg-red-600 rounded-xl shadow-lg shadow-red-100 transition-all active:scale-95"
+                    >
+                        Đồng ý xóa
+                    </button>
+                </div>
+            </div>
+        ), {
+            duration: 6000,
+            style: {
+                borderRadius: '16px',
+                background: '#fff',
+                color: '#333',
+                padding: '16px',
+                boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+            },
+        });
     };
     const handleUpdateTask = async (taskId, updatedData) => {
         try {
@@ -228,10 +273,18 @@ const WorkspacePage = () => {
                 method: 'PUT',
                 credentials: 'include',
             });
+
             if (response.ok) {
-                // Lọc bỏ task vừa khôi phục khỏi danh sách "Đã hoàn thành" hiện tại
+                const restoredTask = await response.json(); // Nhận task đã xóa deadline từ BE
+
+                // Cập nhật UI
                 setTasks(prev => prev.filter(t => t.id !== taskId));
-                setRefreshDetail(prev => prev + 1);
+
+                // Mở Modal Edit ngay lập tức
+                handleOpenEdit(restoredTask);
+
+                // Thông báo nhắc nhở
+                alert("Đã khôi phục thành công. Vui lòng đặt hạn chót mới cho công việc này!");
             }
         } catch (error) {
             console.error("Lỗi khi khôi phục task:", error);
@@ -294,6 +347,29 @@ const WorkspacePage = () => {
         fetchTasks(activeFilter);
     }, [activeFilter]);
 
+    useEffect(() => {
+        if (tasks.length > 0 && !hasShownWelcome) {
+
+            const today = new Date();
+            const nextWeek = new Date();
+            nextWeek.setDate(today.getDate() + 7);
+
+            const importantCount = tasks.filter(t => {
+                const d = new Date(t.deadline);
+                const isNearDeadline = d >= today && d <= nextWeek;
+                return t.status !== 'DONE' && (t.priority === 'HIGH' || isNearDeadline);
+            }).length;
+
+            // 3. Nếu có task thì hiện Modal
+            if (importantCount > 0) {
+                setIsWelcomeOpen(true);
+                setHasShownWelcome(true);
+            }
+        }
+    }, [tasks, hasShownWelcome])
+
+    const importantCount = SidebarStrategies.IMPORTANT(tasks).length;
+
     const ViewStrategies = {
         GRID: <GridView tasks={displayTasks} allTasks={tasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} onRestore={handleRestoreTask} />,
         LIST: <ListView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} onRestore={handleRestoreTask} />,
@@ -301,6 +377,12 @@ const WorkspacePage = () => {
     };
     return (
         <div className="flex h-screen bg-gray-100 transition-colors duration-300">
+            <Toaster position="top-center" reverseOrder={false} />
+            <WelcomeModal
+                isOpen={isWelcomeOpen}
+                onClose={() => setIsWelcomeOpen(false)}
+                count={importantCount}
+            />
             <Sidebar
                 isCollapsed={isCollapsed}
                 toggleSidebar={() => setIsCollapsed(!isCollapsed)}
@@ -316,6 +398,7 @@ const WorkspacePage = () => {
                 theme={theme}
                 setTheme={setTheme}
                 user={user}
+                importantBadgeCount={importantCount}
             />
 
             <main className="flex-1 flex flex-col h-full overflow-hidden">
@@ -359,6 +442,7 @@ const WorkspacePage = () => {
                 onEdit={handleOpenEdit}
                 refreshTrigger={refreshDetail}
                 onRefreshWorkspace={fetchTasks}
+                categories={categoriesWithColor}
             />
 
             <CategoryModal

@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react'; // Đã thêm useEffect
+import React, { useState, useEffect } from 'react';
 import { X, Type, AlignLeft, Calendar, Flag, FolderOpen } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 
 const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) => {
   const [task, setTask] = useState({
@@ -23,10 +24,18 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
 
   const handleSubmit = () => {
     if (!task.title.trim()) {
-      alert('Vui lòng nhập tiêu đề công việc');
+      toast.error('Vui lòng nhập tiêu đề công việc');
       return;
     }
-    
+    if (task.deadline) {
+        const selectedDate = new Date(task.deadline).setHours(0, 0, 0, 0);
+        const today = new Date().setHours(0, 0, 0, 0);
+
+        if (selectedDate < today) {
+            toast.error('Hạn chót không được nhỏ hơn ngày hiện tại');
+            return;
+        }
+    }
     const submitData = {
       ...task,
       title: task.title.trim(),
@@ -43,10 +52,12 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
     onClose();
   };
 
+  const today = new Date().toISOString().split('T')[0];
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-[9999]">
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50">
       <div className="bg-white rounded-3xl w-[500px] shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* Header - Đổi tiêu đề động */}
@@ -110,6 +121,7 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
                 className="w-full bg-gray-50 border-2 border-gray-50 rounded-2xl p-4 text-sm font-bold text-gray-700 outline-none focus:border-blue-500 cursor-pointer"
                 type="date"
                 value={task.deadline}
+                min={today}
                 onChange={(e) => setTask({...task, deadline: e.target.value})}
               />
             </div>

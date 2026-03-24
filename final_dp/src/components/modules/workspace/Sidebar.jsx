@@ -12,6 +12,7 @@ const Sidebar = ({
     categories = [], // Nhận danh sách category từ props
     onLogout,
     user,
+    importantBadgeCount,
 }) => {
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [theme, setTheme] = useState('light');
@@ -83,6 +84,7 @@ const Sidebar = ({
                         isCollapsed={isCollapsed}
                         active={activeFilter === 'IMPORTANT'}
                         onClick={() => onFilterChange('IMPORTANT')}
+                        badgeCount={importantBadgeCount}
                     />
                 </div>
 
@@ -171,18 +173,23 @@ const Sidebar = ({
     );
 }
 
-const SidebarItem = ({ icon, label, count, isCollapsed, active, onClick }) => (
+const SidebarItem = ({ icon, label, count, isCollapsed, active, onClick, badgeCount }) => (
     <div
         onClick={onClick}
         className={`flex items-center p-3 rounded-xl cursor-pointer transition-all duration-300 ${active ? 'bg-blue-50 text-blue-600 font-bold shadow-sm' : 'text-gray-500 hover:bg-gray-50'} ${isCollapsed ? 'justify-center' : 'justify-between'}`}
     >
         <div className="flex items-center gap-3 min-w-0">
-            <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">{icon}</div>
+            <div className="relative flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                {icon}
+                {/* Vẽ Badge đỏ nếu có task quan trọng */}
+                {badgeCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white border-2 border-white animate-pulse">
+                        {badgeCount > 9 ? '9+' : badgeCount}
+                    </span>
+                )}
+            </div>
             <span className={`text-sm whitespace-nowrap overflow-hidden transition-all duration-300 ${isCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'}`}>{label}</span>
         </div>
-        {!isCollapsed && count !== undefined && (
-            <span className="text-xs font-bold transition-opacity duration-300">{count}</span>
-        )}
     </div>
 );
 
