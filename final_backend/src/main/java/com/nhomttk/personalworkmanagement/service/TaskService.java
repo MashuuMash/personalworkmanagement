@@ -73,8 +73,10 @@ public class TaskService {
     public Task moveTaskToNextStep(Integer taskId) throws JsonProcessingException {
         Task task = taskRepository.findById(taskId).orElseThrow();
         String oldStatus = task.getStatus();
+
+        UpdateTaskCommand updateCmd = new UpdateTaskCommand(taskRepository, eventPublisher, task, oldStatus);
         task.nextState();
-        ICommand updateCmd = new UpdateTaskCommand(taskRepository, eventPublisher, task, oldStatus);
+    
         return (Task) taskInvoker.executeCommand(updateCmd);
     }
 
@@ -84,9 +86,10 @@ public class TaskService {
     }
 
     public Task updateTask(Integer taskId, Task details) {
-   
         Task task = taskRepository.findById(taskId).orElseThrow();
         String oldStatus = task.getStatus();
+
+        UpdateTaskCommand updateCmd = new UpdateTaskCommand(taskRepository, eventPublisher, task, oldStatus);
 
         task.setTitle(details.getTitle());
         task.setDescription(details.getDescription());
@@ -95,7 +98,6 @@ public class TaskService {
         task.setCategoryId(details.getCategoryId());
         if (details.getStatus() != null) task.setStatus(details.getStatus());
 
-        ICommand updateCmd = new UpdateTaskCommand(taskRepository, eventPublisher, task, oldStatus);
         return (Task) taskInvoker.executeCommand(updateCmd);
     }
 
