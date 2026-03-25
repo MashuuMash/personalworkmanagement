@@ -57,6 +57,8 @@ public class AddTaskCommand implements ICommand {
     public void undo() {
         if (savedTask != null) {
             repository.delete(savedTask);
+            String undoAction = (savedTask.getParentId() != null) ? "UNDO_ADD_SUBTASK" : "UNDO_CREATE_TASK";
+            eventPublisher.publishEvent(new TaskActionEvent(savedTask, undoAction, "TODO", null));
         }
     }
 }

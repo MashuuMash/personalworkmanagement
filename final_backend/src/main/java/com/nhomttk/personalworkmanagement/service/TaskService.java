@@ -84,14 +84,17 @@ public class TaskService {
     }
 
     public Task updateTask(Integer taskId, Task details) {
+   
         Task task = taskRepository.findById(taskId).orElseThrow();
         String oldStatus = task.getStatus();
+
         task.setTitle(details.getTitle());
         task.setDescription(details.getDescription());
         task.setPriority(details.getPriority());
         task.setDeadline(details.getDeadline());
         task.setCategoryId(details.getCategoryId());
         if (details.getStatus() != null) task.setStatus(details.getStatus());
+
         ICommand updateCmd = new UpdateTaskCommand(taskRepository, eventPublisher, task, oldStatus);
         return (Task) taskInvoker.executeCommand(updateCmd);
     }

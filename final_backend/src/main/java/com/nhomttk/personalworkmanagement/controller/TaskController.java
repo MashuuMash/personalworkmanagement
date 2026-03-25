@@ -7,10 +7,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.nhomttk.personalworkmanagement.command.TaskInvoker;
 import com.nhomttk.personalworkmanagement.model.Task;
 import com.nhomttk.personalworkmanagement.model.TaskHistory;
 import com.nhomttk.personalworkmanagement.repository.TaskHistoryRepository;
@@ -34,6 +45,9 @@ public class TaskController {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private TaskInvoker taskInvoker;
 
     // 1. Lấy danh sách Task chính (Chưa hoàn thành)
     @GetMapping("/me")
@@ -88,8 +102,12 @@ public class TaskController {
     // 8. Hoàn tác (Undo) thao tác cuối cùng
     @PostMapping("/undo")
     public ResponseEntity<String> undoLastAction() {
-        taskService.undoLastAction();
-        return ResponseEntity.ok("Đã hoàn tác thao tác cuối cùng thành công");
+        if (taskInvoker.canUndo()) {
+            taskInvoker.undo();
+            return ResponseEntity.ok("Đã hoàn tác thao tác cuối cùng thành công");
+        } else {
+            return ResponseEntity.badRequest().body("Không còn thao tác nào để hoàn tác");
+        }
     }
 
     // --- Các endpoint bổ trợ dữ liệu ---

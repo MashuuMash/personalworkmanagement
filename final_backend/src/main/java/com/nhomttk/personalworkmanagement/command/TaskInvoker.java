@@ -6,24 +6,29 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class TaskInvoker {
-    
-    // Ngăn xếp lưu trữ các lệnh đã thực hiện
-    private final Stack<ICommand> history = new Stack<>();
+
+    private final Stack<ICommand> undoStack = new Stack<>();
 
     public Object executeCommand(ICommand command) {
         Object result = command.execute();
         
-        // Chỉ lưu vào lịch sử các lệnh Update (để Undo trạng thái) như bạn yêu cầu
-        if (command instanceof UpdateTaskCommand) {
-            history.push(command);
+        undoStack.push(command);
+        
+        if (undoStack.size() > 20) {
+            undoStack.remove(0);
         }
+        
         return result;
     }
 
     public void undo() {
-        if (!history.isEmpty()) {
-            ICommand cmd = history.pop();
-            cmd.undo(); // Gọi hàm hoàn tác của lệnh cuối cùng
+        if (!undoStack.isEmpty()) {
+            ICommand lastCommand = undoStack.pop();
+            lastCommand.undo();
         }
+    }
+    
+    public boolean canUndo() {
+        return !undoStack.isEmpty();
     }
 }

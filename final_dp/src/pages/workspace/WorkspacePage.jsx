@@ -258,12 +258,20 @@ const WorkspacePage = () => {
                 method: 'POST',
                 credentials: 'include',
             });
+
             if (response.ok) {
-                alert("Đã hoàn tác thành công!");
-                fetchTasks(activeFilter); // Load lại danh sách
+                await fetchTasks(activeFilter);
+
+                toast.success("Đã hoàn tác thao tác vừa rồi", {
+                    duration: 3000
+                });
+                setRefreshDetail(prev => prev + 1);
+            } else {
+                toast.error("Không còn thao tác nào để hoàn tác");
             }
         } catch (error) {
-            console.error("Lỗi khi hoàn tác:", error);
+            console.error("Lỗi Undo:", error);
+            toast.error("Lỗi kết nối máy chủ");
         }
     };
 
@@ -285,8 +293,8 @@ const WorkspacePage = () => {
 
                 // Thông báo nhắc nhở
                 toast.success("Đã khôi phục thành công! Vui lòng đặt hạn chót mới.", {
-                duration: 4000,
-            });
+                    duration: 4000,
+                });
             }
         } catch (error) {
             console.error("Lỗi khi khôi phục task:", error);
@@ -372,6 +380,19 @@ const WorkspacePage = () => {
     }, [tasks, hasShownWelcome])
 
     const importantCount = SidebarStrategies.IMPORTANT(tasks).length;
+    
+    // Cấu hình CTRL + z cho undo
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+                e.preventDefault();
+                handleUndo();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [handleUndo]);
 
     const ViewStrategies = {
         GRID: <GridView tasks={displayTasks} allTasks={tasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} onRestore={handleRestoreTask} />,
@@ -411,6 +432,7 @@ const WorkspacePage = () => {
                     onSearch={setSearchQuery}
                     onOpenFilter={() => setIsFilterOpen(true)}
                     onImportData={handleImport}
+                    onUndo={handleUndo}
                 />
 
                 <div className="flex-1 p-6 overflow-y-auto">

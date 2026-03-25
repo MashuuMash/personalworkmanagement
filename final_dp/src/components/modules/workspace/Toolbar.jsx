@@ -1,11 +1,11 @@
 import React, { useState, useRef } from "react"; // Thêm useState ở đây
 import {
   Search, Filter, LayoutGrid, List, Calendar,
-  Upload, Download, FileJson, FileSpreadsheet
+  Upload, Download, FileJson, FileSpreadsheet, Undo2
 } from 'lucide-react';
 import FilterPanel from "./FilterPanel"; // Import trực tiếp vào đây
 
-const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData }) => {
+const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo }) => {
   // Tự quản lý trạng thái đóng mở Filter tại đây
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const fileInputRef = useRef(null);
@@ -68,6 +68,13 @@ const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData }) => {
             onClick={handleExportCSV} // <--- GỌI HÀM EXPORT TẠI ĐÂY
           >
             <Download size={18} />
+          </button>
+          <button
+            onClick={onUndo}
+            className="p-2 hover:bg-gray-100 rounded-xl transition-colors text-gray-600"
+            title="Hoàn tác"
+          >
+          <Undo2 size={20} />
           </button>
         </div>
       </div>
