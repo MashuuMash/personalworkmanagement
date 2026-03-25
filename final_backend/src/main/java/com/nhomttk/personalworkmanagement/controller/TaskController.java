@@ -125,7 +125,7 @@ public class TaskController {
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public List<Task> importExcel(@RequestParam("file") MultipartFile file, @CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
-        return taskService.importTasksFromExcel(file, email); 
+        return taskService.importTasks(file, email); 
     }
 
     @GetMapping("/export")
