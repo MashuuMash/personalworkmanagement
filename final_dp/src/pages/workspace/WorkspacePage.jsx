@@ -11,6 +11,7 @@ import TaskDetailPanel from "../../components/modules/task/TaskDetailPanel";
 import FilterPanel from "../../components/modules/workspace/FilterPanel";
 import CategoryModal from "../../components/modules/workspace/CategoryModal";
 import WelcomeModal from "../../components/modules/workspace/WelcomeModal";
+import TaskProcessChart from "../../components/modules/task/TaskProcessChart";
 
 const colorMap = {
     'blue': 'bg-blue-400',
@@ -57,9 +58,7 @@ const WorkspacePage = () => {
     useEffect(() => {
         const initWorkspace = async () => {
             try {
-                // Bước 1: Kiểm tra quyền truy cập trước
                 const authRes = await fetch("http://localhost:8080/api/me", { credentials: 'include' });
-
                 if (!authRes.ok) {
                     navigate("/login");
                     return;
@@ -68,18 +67,12 @@ const WorkspacePage = () => {
                 const profileRes = await fetch("http://localhost:8080/api/profile", { credentials: 'include' });
                 if (profileRes.ok) {
                     const userData = await profileRes.json();
-                    setUser(userData); // Lưu { fullName, email } vào state để Sidebar dùng
+                    setUser(userData);
                 }
 
-                // Bước 2: Nếu OK thì mới lấy task
-                const taskRes = await fetch("http://localhost:8080/api/tasks/me", { credentials: 'include' });
-                if (taskRes.ok) {
-                    const data = await taskRes.json();
-                    setTasks(data);
-                    setAllTaskData(data);
-                }
+                // THAY THẾ ĐOẠN LẤY TASK CŨ BẰNG HÀM FETCH ĐẦY ĐỦ
+                await fetchTasks();
 
-                // Bước 3: Lấy categories
                 const catRes = await fetch("http://localhost:8080/api/categories", { credentials: 'include' });
                 if (catRes.ok) {
                     const catData = await catRes.json();
@@ -87,7 +80,6 @@ const WorkspacePage = () => {
                 }
             } catch (error) {
                 console.error("Lỗi khởi tạo:", error);
-                // navigate("/login"); // Chỉ mở dòng này khi chắc chắn BE đã chạy
             }
         };
         initWorkspace();
@@ -95,21 +87,47 @@ const WorkspacePage = () => {
 
     // 3. Logic Lọc sidebar
     const SidebarStrategies = {
-        ALL: (ts) => ts,
-        TODAY: (ts) => {
-            const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
-            return ts.filter(t => t.deadline === today);
+        ALL: (ts) => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            return ts.filter(t => {
+                const isDone = t.status === 'DONE';
+                const isOverdue = t.deadline && new Date(t.deadline) < today;
+
+                // Chỉ giữ lại những task CHƯA xong VÀ CHƯA quá hạn
+                return !isDone && !isOverdue;
+            });
         },
+
+        COMPLETED: (ts) => ts.filter(t => t.status === 'DONE'),
+
+        TODAY: (ts) => {
+            const today = new Date().toLocaleDateString('en-CA');
+            return ts.filter(t => t.status !== 'DONE' && t.deadline === today);
+        },
+
         IMPORTANT: (ts) => {
             const today = new Date();
             const nextWeek = new Date();
             nextWeek.setDate(today.getDate() + 7);
             return ts.filter(t => {
+                if (t.status === 'DONE') return false;
                 const d = new Date(t.deadline);
                 return t.priority === 'HIGH' || (d >= today && d <= nextWeek);
             });
         },
-        CATEGORY: (ts, catId) => ts.filter(t => String(t.categoryId) === String(catId))
+        OVERDUE: (ts) => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Đặt về 0h để so sánh chính xác ngày
+            return ts.filter(t =>
+                t.status !== 'DONE' &&
+                t.deadline &&
+                new Date(t.deadline) < today
+            );
+        },
+
+        CATEGORY: (ts, catId) => ts.filter(t => t.status !== 'DONE' && String(t.categoryId) === String(catId))
     };
 
     const getDisplayTasks = () => {
@@ -314,17 +332,16 @@ const WorkspacePage = () => {
         count: cat.taskCount || 0
     }));
 
-    const fetchTasks = async (filter = activeFilter) => {
-        // Nếu chọn mục COMPLETED thì gọi API lấy task đã xong, ngược lại lấy task đang làm
-        const endpoint = filter === 'COMPLETED'
-            ? "http://localhost:8080/api/tasks/completed"
-            : "http://localhost:8080/api/tasks/me";
-
+    const fetchTasks = async () => {
         try {
-            const taskRes = await fetch(endpoint, { credentials: 'include' });
-            if (taskRes.ok) {
-                const data = await taskRes.json();
-                setTasks(data);
+            const taskRes = await fetch("http://localhost:8080/api/tasks/me", { credentials: 'include' });
+            const completedRes = await fetch("http://localhost:8080/api/tasks/completed", { credentials: 'include' });
+
+            if (taskRes.ok && completedRes.ok) {
+                const pendingData = await taskRes.json();
+                const completedData = await completedRes.json();
+                const allTasks = [...pendingData, ...completedData];
+                setTasks(allTasks);
                 setRefreshDetail(prev => prev + 1);
             }
         } catch (error) {
@@ -380,7 +397,7 @@ const WorkspacePage = () => {
     }, [tasks, hasShownWelcome])
 
     const importantCount = SidebarStrategies.IMPORTANT(tasks).length;
-    
+
     // Cấu hình CTRL + z cho undo
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -436,6 +453,7 @@ const WorkspacePage = () => {
                 />
 
                 <div className="flex-1 p-6 overflow-y-auto">
+                    <TaskProcessChart tasks={tasks} />
                     {ViewStrategies[viewMode]}
                 </div>
             </main>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ChevronLeft, ChevronRight, Inbox, Calendar, Star, Plus, Settings } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Inbox, Calendar, Star, Plus, Settings, AlertCircle } from 'lucide-react';
 import SettingsPopover from "./SettingsPopover";
 
 const Sidebar = ({
@@ -76,6 +76,13 @@ const Sidebar = ({
                         label="Đã hoàn thành"
                         active={activeFilter === 'COMPLETED'}
                         onClick={() => onFilterChange('COMPLETED')}
+                        isCollapsed={isCollapsed}
+                    />
+                    <SidebarItem
+                        icon={<AlertCircle size={18} className={activeFilter === 'OVERDUE' ? 'text-red-600' : 'text-gray-400'} />}
+                        label="Quá hạn"
+                        active={activeFilter === 'OVERDUE'}
+                        onClick={() => onFilterChange('OVERDUE')}
                         isCollapsed={isCollapsed}
                     />
                     <SidebarItem

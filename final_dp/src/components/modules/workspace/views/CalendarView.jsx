@@ -1,12 +1,11 @@
 import React, { useState } from "react";
-import { ChevronLeft, ChevronRight, CheckCircle2, X, Calendar as CalendarIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, CheckCircle2, X, Calendar as CalendarIcon, AlertCircle } from "lucide-react";
 
 const CalendarView = ({ tasks, onTaskClick, categories }) => {
     const [currentDate, setCurrentDate] = useState(new Date());
-    const [selectedDateTasks, setSelectedDateTasks] = useState(null); // State quản lý Modal ngày
-    const MAX_VISIBLE_TASKS = 1; // Chỉ hiện 1 task duy nhất theo ý bạn
+    const [selectedDateTasks, setSelectedDateTasks] = useState(null); 
+    const MAX_VISIBLE_TASKS = 1; 
 
-    // Logic tính toán ngày
     const daysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
     const firstDayOfMonth = (year, month) => new Date(year, month, 1).getDay();
 
@@ -23,13 +22,22 @@ const CalendarView = ({ tasks, onTaskClick, categories }) => {
         return tasks.filter(t => t.deadline === dateStr);
     };
 
+    // Logic kiểm tra quá hạn để phân biệt task
+    const isOverdue = (task) => {
+        if (!task.deadline || task.status === 'DONE') return false;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return new Date(task.deadline) < today;
+    };
+
     const days = [];
     for (let i = 0; i < startDay; i++) days.push(null);
     for (let i = 1; i <= totalDays; i++) days.push(i);
 
     return (
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-full relative">
-            {/* Header Lịch */}
+        /* SỬA 1: Thay h-full bằng min-h-full và bỏ overflow-hidden để lịch có thể giãn theo nội dung */
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-sm flex flex-col min-h-full relative mb-10">
+            {/* Header Lịch - Giữ nguyên style font-black của bạn */}
             <div className="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/30">
                 <h2 className="text-xl font-black text-gray-800 uppercase tracking-tight">
                     {currentDate.toLocaleString('default', { month: 'long' })} {year}
@@ -45,20 +53,21 @@ const CalendarView = ({ tasks, onTaskClick, categories }) => {
             </div>
 
             {/* Lưới Lịch */}
-            <div className="flex-1 overflow-hidden">
+            <div className="flex-1">
                 <div className="grid grid-cols-7 border-b border-gray-50 bg-white">
                     {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => (
                         <div key={d} className="py-3 text-center text-[10px] font-black text-gray-400 uppercase tracking-widest">{d}</div>
                     ))}
                 </div>
 
-                <div className="grid grid-cols-7 auto-rows-[120px]">
+                {/* SỬA 2: Đổi auto-rows thành min-rows để ô ngày linh hoạt hơn */}
+                <div className="grid grid-cols-7 auto-rows-min md:auto-rows-[140px]">
                     {days.map((day, idx) => {
                         const dateTasks = day ? getTasksForDate(day) : [];
                         const isToday = day === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear();
 
                         return (
-                            <div key={idx} className={`border-r border-b border-gray-50 p-2 transition-colors ${day ? 'hover:bg-blue-50/10' : 'bg-gray-50/30'}`}>
+                            <div key={idx} className={`border-r border-b border-gray-50 p-2 min-h-[100px] transition-colors ${day ? 'hover:bg-blue-50/10' : 'bg-gray-50/30'}`}>
                                 {day && (
                                     <>
                                         <div className="flex justify-between items-start mb-1">
@@ -70,15 +79,25 @@ const CalendarView = ({ tasks, onTaskClick, categories }) => {
                                         <div className="space-y-1">
                                             {dateTasks.slice(0, MAX_VISIBLE_TASKS).map(t => {
                                                 const cat = categories?.find(c => String(c.id) === String(t.categoryId)) || { color: 'bg-gray-400' };
+                                                const overdue = isOverdue(t); // Kiểm tra quá hạn
+
                                                 return (
-                                                    <div key={t.id} onClick={() => onTaskClick(t)} className="flex items-center gap-1.5 p-1.5 rounded-lg bg-white border border-gray-100 shadow-sm hover:border-blue-200 cursor-pointer transition-all">
-                                                        <div className={`w-1.5 h-1.5 rounded-full ${cat.color} shrink-0`}></div>
-                                                        <span className="text-[9px] font-bold text-gray-600 truncate">{t.title}</span>
+                                                    <div 
+                                                        key={t.id} 
+                                                        onClick={() => onTaskClick(t)} 
+                                                        /* SỬA 3: Phân biệt task quá hạn bằng viền đỏ và icon */
+                                                        className={`flex items-center gap-1.5 p-1.5 rounded-lg border shadow-sm cursor-pointer transition-all ${
+                                                            overdue ? 'bg-red-50 border-red-200' : 'bg-white border-gray-100 hover:border-blue-200'
+                                                        }`}
+                                                    >
+                                                        <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${overdue ? 'bg-red-500 shadow-[0_0_5px_red]' : cat.color}`}></div>
+                                                        <span className={`text-[9px] font-bold truncate ${overdue ? 'text-red-700' : 'text-gray-600'}`}>
+                                                            {overdue}{t.title}
+                                                        </span>
                                                     </div>
                                                 );
                                             })}
 
-                                            {/* Nút bấm mở Modal */}
                                             {dateTasks.length > MAX_VISIBLE_TASKS && (
                                                 <button 
                                                     onClick={(e) => { e.stopPropagation(); setSelectedDateTasks({ day, tasks: dateTasks }); }}
@@ -96,17 +115,17 @@ const CalendarView = ({ tasks, onTaskClick, categories }) => {
                 </div>
             </div>
 
-            {/* Modal Chi Tiết Ngày */}
+            {/* Modal Chi Tiết - Giữ nguyên UI của bạn nhưng thêm phân biệt quá hạn */}
             {selectedDateTasks && (
-                <div className="absolute inset-0 z-[110] flex items-center justify-center p-10 bg-gray-900/10 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
+                <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-gray-900/20 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white w-full max-w-sm rounded-[32px] shadow-2xl border border-gray-50 overflow-hidden animate-in zoom-in-95 duration-200">
                         <div className="p-5 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-blue-600 rounded-xl text-white shadow-lg shadow-blue-100">
                                     <CalendarIcon size={16} />
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Dánh sách ngày</p>
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Danh sách task</p>
                                     <h3 className="text-sm font-bold text-gray-800">Ngày {selectedDateTasks.day} tháng {month + 1}</h3>
                                 </div>
                             </div>
@@ -115,19 +134,25 @@ const CalendarView = ({ tasks, onTaskClick, categories }) => {
                             </button>
                         </div>
                         
-                        <div className="p-4 max-h-[300px] overflow-y-auto space-y-2 scrollbar-hide">
+                        <div className="p-4 max-h-[300px] overflow-y-auto space-y-2">
                             {selectedDateTasks.tasks.map(t => {
                                 const cat = categories?.find(c => String(c.id) === String(t.categoryId)) || { color: 'bg-gray-400' };
+                                const overdue = isOverdue(t);
                                 return (
                                     <div 
                                         key={t.id} 
                                         onClick={() => { onTaskClick(t); setSelectedDateTasks(null); }}
-                                        className="flex items-center gap-3 p-3 rounded-2xl bg-gray-50/50 border border-transparent hover:border-blue-100 hover:bg-white transition-all cursor-pointer group"
+                                        className={`flex items-center gap-3 p-3 rounded-2xl border transition-all cursor-pointer group ${
+                                            overdue ? 'bg-red-50 border-red-100' : 'bg-gray-50/50 border-transparent hover:border-blue-100 hover:bg-white'
+                                        }`}
                                     >
-                                        <div className={`w-2 h-2 rounded-full ${cat.color}`}></div>
-                                        <span className={`text-xs font-bold text-gray-700 flex-1 ${t.status === 'DONE' ? 'line-through opacity-40' : ''}`}>
-                                            {t.title}
-                                        </span>
+                                        <div className={`w-2 h-2 rounded-full ${overdue ? 'bg-red-500' : cat.color}`}></div>
+                                        <div className="flex-1">
+                                            <p className={`text-xs font-bold ${t.status === 'DONE' ? 'line-through opacity-40' : 'text-gray-700'}`}>
+                                                {t.title}
+                                            </p>
+                                            {overdue && <p className="text-[9px] text-red-500 font-black mt-0.5 flex items-center gap-1"><AlertCircle size={10}/> QUÁ HẠN</p>}
+                                        </div>
                                         {t.status === 'DONE' && <CheckCircle2 size={14} className="text-green-500" />}
                                     </div>
                                 );
