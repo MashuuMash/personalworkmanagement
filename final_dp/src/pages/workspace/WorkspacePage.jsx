@@ -217,7 +217,7 @@ const WorkspacePage = () => {
     // Hàm chính được gọi từ giao diện
     const handleDeleteTask = (taskId) => {
         toast((t) => (
-            <div className="flex flex-col gap-3 min-w-[250px]">
+            <div className="flex flex-col gap-3 min-w-62.5">
                 <div className="flex items-center gap-2 text-red-600">
                     <span className="font-bold text-sm">Xác nhận xóa?</span>
                 </div>

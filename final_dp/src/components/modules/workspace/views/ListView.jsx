@@ -35,7 +35,7 @@ const ListView = ({ tasks, onTaskClick, categories, refreshTrigger, onRestore })
         <div className="w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white transition-all shadow-sm">
             <div className="min-w-175 md:min-w-full flex flex-col">
                 
-                <div className="grid grid-cols-12 gap-4 px-6 py-4 bg-gray-50/50 border-b border-gray-100 text-[10px] font-black uppercase tracking-widest text-gray-400">
+                <div className="grid grid-cols-12 gap-4 px-6 py-4  border-b border-gray-100 text-[10px] font-black uppercase tracking-widest text-gray-400">
                     <div className="col-span-6 md:col-span-5">Tiêu đề công việc</div>
                     <div className="hidden md:block md:col-span-2 text-center">Danh mục</div>
                     <div className="col-span-3 md:col-span-2 text-center">Tiến độ</div>

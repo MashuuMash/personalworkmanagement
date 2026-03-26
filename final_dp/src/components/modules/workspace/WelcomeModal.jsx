@@ -6,7 +6,7 @@ const WelcomeModal = ({ isOpen, onClose, count }) => {
 
     return (
         <div 
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-9999 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
             onClick={onClose} // Bấm ra ngoài để đóng
         >
             <div 
