@@ -50,8 +50,8 @@ const CategoryModal = ({ isOpen, onClose, onAdd }) => {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-[10000] pointer-events-none">
-      <div className="bg-white rounded-3xl p-6 w-[400px] shadow-2xl border border-gray-100 pointer-events-auto animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 flex items-center justify-center z-10000 pointer-events-none">
+      <div className="bg-white rounded-3xl p-6 w-100 shadow-2xl border border-gray-100 pointer-events-auto animate-in zoom-in-95 duration-200">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-lg font-black text-gray-800 flex items-center gap-2">
             <FolderPlus size={20} className="text-blue-600" />
@@ -93,7 +93,7 @@ const CategoryModal = ({ isOpen, onClose, onAdd }) => {
           <button 
             onClick={handleSubmit}
             disabled={loading || !name.trim()}
-            className="flex-[2] py-3 bg-blue-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-100 active:scale-95 transition-all disabled:opacity-60"
+            className="flex-2 py-3 bg-blue-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-100 active:scale-95 transition-all disabled:opacity-60"
           >
             {loading ? 'Đang tạo...' : 'Tạo Danh Mục'}
           </button>
