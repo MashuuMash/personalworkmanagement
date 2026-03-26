@@ -18,6 +18,7 @@ db.tasks.deleteMany({})
 db.task_tags.deleteMany({})
 db.task_history.deleteMany({})
 db.statistics.deleteMany({})
+db.configs.deleteMany({})
 
 
 // ===============================
@@ -287,6 +288,20 @@ db.statistics.insertMany([
 }
 ])
 
+// ===============================
+// USER CONFIGS
+// ===============================
+
+db.configs.insertMany([
+{
+  user_id: "1",
+  theme: "LIGHT"
+},
+{
+  user_id: "2",
+  theme: "DARK"
+}
+])
 
 // ===============================
 // INDEXES

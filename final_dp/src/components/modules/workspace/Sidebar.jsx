@@ -13,6 +13,8 @@ const Sidebar = ({
     onLogout,
     user,
     importantBadgeCount,
+    isDarkMode, 
+    onToggleTheme,
 }) => {
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [theme, setTheme] = useState('light');
@@ -144,6 +146,8 @@ const Sidebar = ({
                         setTheme={setTheme}
                         onLogout={onLogout}
                         isCollapsed={isCollapsed}
+                        isDarkMode={isDarkMode} 
+                        onToggleTheme={onToggleTheme}
                     />
 
                     {/* Nút Settings */}
