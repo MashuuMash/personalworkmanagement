@@ -59,7 +59,7 @@ const Sidebar = ({
                 </button>
             </div>
 
-            <nav className="flex-1 px-4 overflow-x-hidden overflow-y-auto">
+            <nav className={`flex-1 overflow-x-hidden overflow-y-auto scrollbar-hide ${isCollapsed ? 'px-2' : 'px-4'}`}>
                 <div className="space-y-1 mb-8">
                     <SidebarItem
                         icon={<Inbox size={18} />}
@@ -92,7 +92,7 @@ const Sidebar = ({
                     />
                 </div>
 
-                <div className={`mt-6 px-2 transition-all duration-300 ease-in-out ${isCollapsed ? 'opacity-0 invisible' : 'opacity-100 visible'}`}>
+                <div className={`mt-6 px-2 transition-all duration-300 ease-in-out ${isCollapsed ? 'hidden' : 'block'}`}>
                     <div className="flex justify-between items-center px-2 mb-3">
                         <h2 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">
                             Danh mục
@@ -112,15 +112,15 @@ const Sidebar = ({
                             <div
                                 key={cat.id}
                                 onClick={() => onFilterChange(`CAT_${cat.id}`)}
-                                className={`flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer group transition-colors ${activeFilter === `CAT_${cat.id}` ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-50 text-gray-600'}`}
+                                className={`flex items-center rounded-xl cursor-pointer group transition-colors ${activeFilter === `CAT_${cat.id}` ? 'bg-blue-50 text-blue-600 font-bold' : 'hover:bg-gray-50 text-gray-600'} ${isCollapsed ? 'justify-center p-3' : 'justify-between px-3 py-2'}`}
                             >
                                 <div className="flex items-center gap-3 min-w-0">
-                                    <div className={`w-2 h-2 rounded-full shrink-0 ${cat.color}`}></div>
-                                    <span className="text-sm font-medium whitespace-nowrap overflow-hidden">
+                                    <div className={`w-2 h-2 rounded-full shrink-0 ${cat.color} ${isCollapsed ? 'mx-auto' : ''}`}></div>
+                                    <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ${isCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'}`}>
                                         {cat.name}
                                     </span>
                                 </div>
-                                <span className="text-xs text-gray-400 group-hover:text-blue-500 shrink-0">
+                                <span className={`text-xs text-gray-400 group-hover:text-blue-500 shrink-0 transition-all duration-300 ${isCollapsed ? 'w-0 opacity-0 hidden' : 'w-auto opacity-100'}`}>
                                     {cat.count || 0}
                                 </span>
                             </div>

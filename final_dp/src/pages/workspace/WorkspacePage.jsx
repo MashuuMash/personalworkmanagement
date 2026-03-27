@@ -99,18 +99,25 @@ const WorkspacePage = () => {
 
                 // THAY THẾ ĐOẠN LẤY TASK CŨ BẰNG HÀM FETCH ĐẦY ĐỦ
                 await fetchTasks();
-
-                const catRes = await fetch("http://localhost:8080/api/categories", { credentials: 'include' });
-                if (catRes.ok) {
-                    const catData = await catRes.json();
-                    setCategories(catData);
-                }
+                await fetchCategories();
             } catch (error) {
                 console.error("Lỗi khởi tạo:", error);
             }
         };
         initWorkspace();
     }, [navigate]);
+
+    const fetchCategories = async () => {
+        try {
+            const catRes = await fetch("http://localhost:8080/api/categories", { credentials: 'include', headers: { 'Cache-Control': 'no-cache' } });
+            if (catRes.ok) {
+                const catData = await catRes.json();
+                setCategories(catData);
+            }
+        } catch (error) {
+            console.error("Lỗi tải danh mục:", error);
+        }
+    };
 
     // 3. Logic Lọc sidebar
     const SidebarStrategies = {
@@ -191,6 +198,7 @@ const WorkspacePage = () => {
             const newTask = await response.json();
             setTasks([...tasks, newTask]);
             setIsModalOpen(false);
+            fetchCategories();
         }
     };
 
@@ -205,6 +213,7 @@ const WorkspacePage = () => {
                 setTasks(prev => prev.filter(t => t.id !== taskId));
                 setSelectedTask(null); // Đóng panel chi tiết nếu đang mở
                 toast.success("Đã xóa công việc thành công!");
+                fetchCategories();
             } else {
                 toast.error("Không thể xóa công việc này.");
             }
@@ -272,6 +281,7 @@ const WorkspacePage = () => {
 
                 setIsModalOpen(false);
                 setTaskToEdit(null);
+                fetchCategories();
             }
         } catch (error) {
             console.error("Lỗi cập nhật task:", error);
@@ -306,6 +316,7 @@ const WorkspacePage = () => {
 
             if (response.ok) {
                 await fetchTasks(activeFilter);
+                await fetchCategories();
 
                 toast.success("Đã hoàn tác thao tác vừa rồi", {
                     duration: 3000
@@ -340,6 +351,7 @@ const WorkspacePage = () => {
                 toast.success("Đã khôi phục thành công! Vui lòng đặt hạn chót mới.", {
                     duration: 4000,
                 });
+                fetchCategories();
             }
         } catch (error) {
             console.error("Lỗi khi khôi phục task:", error);
@@ -361,8 +373,8 @@ const WorkspacePage = () => {
 
     const fetchTasks = async () => {
         try {
-            const taskRes = await fetch("http://localhost:8080/api/tasks/me", { credentials: 'include' });
-            const completedRes = await fetch("http://localhost:8080/api/tasks/completed", { credentials: 'include' });
+            const taskRes = await fetch("http://localhost:8080/api/tasks/me", { credentials: 'include', headers: { 'Cache-Control': 'no-cache' } });
+            const completedRes = await fetch("http://localhost:8080/api/tasks/completed", { credentials: 'include', headers: { 'Cache-Control': 'no-cache' } });
 
             if (taskRes.ok && completedRes.ok) {
                 const pendingData = await taskRes.json();
@@ -388,9 +400,10 @@ const WorkspacePage = () => {
 
             if (res.ok) {
                 const data = await res.json();
-                alert("Nhập dữ liệu thành công!");
-                // Gọi hàm fetchTasks để cập nhật lại danh sách trên giao diện
-                if (typeof fetchTasks === 'function') fetchTasks();
+                toast.success("Nhập dữ liệu thành công!");
+                // Gọi hàm fetchTasks và fetchCategories để cập nhật lại danh sách trên giao diện
+                await fetchCategories();
+                await fetchTasks();
             } else {
                 console.error("Server trả về lỗi:", res.status);
             }
@@ -398,9 +411,9 @@ const WorkspacePage = () => {
             console.error("Lỗi kết nối:", error);
         }
     };
-    useEffect(() => {
-        fetchTasks(activeFilter);
-    }, [activeFilter]);
+    // Xem xét xoá useEffect phụ thuộc vào [activeFilter] để filter chạy trên client.
+    // Loại bỏ việc gọi API lặp lại làm ghi đè state mâu thuẫn do response cache.
+    // (Đã xoá)
 
     useEffect(() => {
         if (tasks.length > 0 && !hasShownWelcome) {
