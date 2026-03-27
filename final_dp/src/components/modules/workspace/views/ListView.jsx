@@ -46,7 +46,7 @@ const ListView = ({ tasks, onTaskClick, categories, refreshTrigger, onRestore })
 
                 <div className="divide-y divide-gray-50">
                     {tasks.map(task => {
-                        const cat = categories.find(c => String(c.id) === String(task.categoryId)) || { name: 'None', color: 'bg-gray-400' };
+                        const cat = categories.find(c => String(c.id) === String(task.categoryId)) || { name: 'General', color: 'bg-gray-400' };
                         return (
                             <div 
                                 key={task.id}

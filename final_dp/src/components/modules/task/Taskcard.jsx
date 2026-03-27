@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Clock, CheckCircle, MoreVertical, RotateCcw } from 'lucide-react';
 
-const Taskcard = ({ task, onClick, categories, refreshTrigger, onRestore }) => { // 1. Nhận thêm props categories
+const Taskcard = ({ task, onClick, categories, refreshTrigger, onRestore }) => {
   const PRIORITY_MAP = {
     HIGH: { bg: "bg-red-50", text: "text-red-600", border: "border-red-100", dot: "bg-red-500" },
     MEDIUM: { bg: "bg-amber-50", text: "text-amber-600", border: "border-amber-100", dot: "bg-amber-500" },
