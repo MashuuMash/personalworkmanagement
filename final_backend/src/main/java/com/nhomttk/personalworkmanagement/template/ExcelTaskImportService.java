@@ -52,10 +52,6 @@ public class ExcelTaskImportService extends TaskImportTemplate {
         }
     }
 
-    @Override
-    protected List<Task> convertData(List<Map<String, String>> rawData) {
-        return adapter.convert(rawData);
-    }
 
     private String getCellValue(Cell cell) {
         if (cell == null) return "";

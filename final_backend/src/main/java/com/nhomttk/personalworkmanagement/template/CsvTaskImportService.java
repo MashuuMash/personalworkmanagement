@@ -72,8 +72,4 @@ protected List<Map<String, String>> parseFile(MultipartFile file) {
     }
 }
 
-    @Override
-    protected List<Task> convertData(List<Map<String, String>> rawData) {
-        return adapter.convert(rawData);
-    }
 }
