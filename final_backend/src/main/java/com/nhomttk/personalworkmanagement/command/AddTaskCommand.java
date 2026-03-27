@@ -13,19 +13,21 @@ public class AddTaskCommand implements ICommand {
     private final Task taskDto;
     private final String userId;
     private final Integer nextId;
+    private final TaskFactory taskFactory;
     private Task savedTask;
 
-    public AddTaskCommand(TaskRepository repository, ApplicationEventPublisher publisher, Task taskDto, String userId, Integer nextId) {
+    public AddTaskCommand(TaskRepository repository, ApplicationEventPublisher publisher, Task taskDto, String userId, Integer nextId, TaskFactory taskFactory) {
         this.repository = repository;
         this.eventPublisher = publisher;
         this.taskDto = taskDto;
         this.userId = userId;
         this.nextId = nextId;
+        this.taskFactory = taskFactory;
     }
 
     @Override
     public Object execute() {
-        Task newTask = TaskFactory.createTask(
+        Task newTask = taskFactory.createTask(
             taskDto.getTitle(), taskDto.getDescription(), userId,
             taskDto.getCategoryId(), taskDto.getDeadline(), taskDto.getPriority()
         );

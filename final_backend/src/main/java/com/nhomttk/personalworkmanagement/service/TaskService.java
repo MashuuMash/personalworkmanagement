@@ -17,6 +17,7 @@ import com.nhomttk.personalworkmanagement.command.DeleteTaskCommand;
 import com.nhomttk.personalworkmanagement.command.ICommand;
 import com.nhomttk.personalworkmanagement.command.TaskInvoker;
 import com.nhomttk.personalworkmanagement.command.UpdateTaskCommand;
+import com.nhomttk.personalworkmanagement.factory.TaskFactory;
 import com.nhomttk.personalworkmanagement.model.Task;
 import com.nhomttk.personalworkmanagement.model.User;
 import com.nhomttk.personalworkmanagement.repository.TaskRepository;
@@ -47,6 +48,9 @@ public class TaskService {
     private TaskInvoker taskInvoker;
 
     @Autowired
+    private TaskFactory taskFactory;
+
+    @Autowired
     private CsvTaskImportService csvImportService;
 
     @Autowired
@@ -69,7 +73,7 @@ public class TaskService {
     public Task createTask(Task taskDto, String email) {
         User user = userRepository.findByEmail(email).orElseThrow();
         Integer nextId = generateNextId();
-        ICommand addCmd = new AddTaskCommand(taskRepository, eventPublisher, taskDto, user.getId(), nextId);
+        ICommand addCmd = new AddTaskCommand(taskRepository, eventPublisher, taskDto, user.getId(), nextId, taskFactory);
         return (Task) taskInvoker.executeCommand(addCmd);
     }
 

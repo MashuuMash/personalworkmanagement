@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.nhomttk.personalworkmanagement.factory.TaskFactory;
@@ -14,6 +15,10 @@ import com.nhomttk.personalworkmanagement.model.ImportTask;
 import com.nhomttk.personalworkmanagement.model.Task;
 @Component
 public class SpreadsheetTaskAdapter implements TaskDataAdapter {
+
+    @Autowired
+    private TaskFactory taskFactory;
+
 
     @Override
     public List<ImportTask> convert(List<Map<String, String>> rawData) {
@@ -38,7 +43,7 @@ public class SpreadsheetTaskAdapter implements TaskDataAdapter {
             // Create task using factory (but we need to set userId and categoryId later)
             // Since we don't have userId and categoryId at this point, we'll create a basic task
             // and then cast to ImportTask for additional fields
-            Task baseTask = TaskFactory.createTask(
+            Task baseTask = taskFactory.createTask(
                 title != null ? title.replace("   └─ ", "").trim() : "",
                 description,
                 null,  // userId will be set in template
