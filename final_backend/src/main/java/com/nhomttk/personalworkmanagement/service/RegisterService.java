@@ -6,7 +6,10 @@ import org.springframework.stereotype.Service;
 
 import com.nhomttk.personalworkmanagement.dto.RegisterRequest;
 import com.nhomttk.personalworkmanagement.model.User;
+import com.nhomttk.personalworkmanagement.model.UserConfig;
+import com.nhomttk.personalworkmanagement.repository.UserConfigRepository;
 import com.nhomttk.personalworkmanagement.repository.UserRepository;
+
 
 @Service
 public class RegisterService {
@@ -20,6 +23,9 @@ public class RegisterService {
         this.encoder = new BCryptPasswordEncoder();
     }
 
+    @Autowired
+    private UserConfigRepository configRepository;
+
     public boolean register(RegisterRequest request) {
         if (request == null || request.getEmail() == null || request.getPassword() == null) {
             return false;
@@ -31,7 +37,11 @@ public class RegisterService {
 
         String hashedPassword = encoder.encode(request.getPassword());
         User user = new User(request.getFullName(), request.getEmail().toLowerCase(), hashedPassword);
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        
+        UserConfig defaultConfig = new UserConfig(savedUser.getId(), "LIGHT");
+        configRepository.save(defaultConfig);
+
         return true;
     }
 }

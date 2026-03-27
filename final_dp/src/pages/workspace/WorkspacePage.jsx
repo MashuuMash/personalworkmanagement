@@ -30,9 +30,9 @@ const WorkspacePage = () => {
     const [isCatModalOpen, setIsCatModalOpen] = useState(false);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
-    const [activeFilter, setActiveFilter] = useState('ALL'); // Filter từ Sidebar
-    const [searchQuery, setSearchQuery] = useState(""); // Filter từ thanh tìm kiếm
-    const [filters, setFilters] = useState({}); // Filter gộp từ FilterPanel
+    const [activeFilter, setActiveFilter] = useState('ALL');
+    const [searchQuery, setSearchQuery] = useState("");
+    const [filters, setFilters] = useState({});
     const [tasks, setTasks] = useState([]);
     const [theme, setTheme] = useState('light');
     const [categories, setCategories] = useState([]);
@@ -41,19 +41,46 @@ const WorkspacePage = () => {
     const [user, setUser] = useState(null);
     const [isWelcomeOpen, setIsWelcomeOpen] = useState(false);
     const [hasShownWelcome, setHasShownWelcome] = useState(false);
+    const [isDarkMode, setIsDarkMode] = useState(false);
 
 
     // 1. Quản lý Theme (Sáng/Tối)
-    /*
     useEffect(() => {
-        const root = window.document.documentElement;
-        if (theme === 'dark') {
-            root.classList.add('dark');
-        } else {
-            root.classList.remove('dark');
+        const fetchThemeConfig = async () => {
+            try {
+                const res = await fetch("http://localhost:8080/api/config", { credentials: 'include' });
+                if (res.ok) {
+                    const data = await res.json();
+                    const isDark = data.theme === 'DARK';
+                    setIsDarkMode(isDark);
+                    if (isDark) document.documentElement.classList.add('dark');
+                    else document.documentElement.classList.remove('dark');
+                }
+            } catch (error) {
+                console.error("Lỗi lấy theme:", error);
+            }
+        };
+        fetchThemeConfig();
+    }, []);
+
+    const handleToggleTheme = async () => {
+        try {
+            const res = await fetch("http://localhost:8080/api/config/toggle-theme", {
+                method: 'PUT',
+                credentials: 'include'
+            });
+            if (res.ok) {
+                const updated = await res.json();
+                const isDark = updated.theme === 'DARK';
+                setIsDarkMode(isDark);
+                if (isDark) document.documentElement.classList.add('dark');
+                else document.documentElement.classList.remove('dark');
+                toast.success(`Đã chuyển sang chế độ ${isDark ? 'Tối' : 'Sáng'}`);
+            }
+        } catch (error) {
+            toast.error("Không thể thay đổi giao diện");
         }
-    }, [theme]);
-    */
+    };
     // 2. Fetch dữ liệu Task từ Backend
     useEffect(() => {
         const initWorkspace = async () => {
@@ -190,7 +217,7 @@ const WorkspacePage = () => {
     // Hàm chính được gọi từ giao diện
     const handleDeleteTask = (taskId) => {
         toast((t) => (
-            <div className="flex flex-col gap-3 min-w-[250px]">
+            <div className="flex flex-col gap-3 min-w-62.5">
                 <div className="flex items-center gap-2 text-red-600">
                     <span className="font-bold text-sm">Xác nhận xóa?</span>
                 </div>
@@ -411,13 +438,27 @@ const WorkspacePage = () => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [handleUndo]);
 
+    useEffect(() => {
+        const handleResize = () => {
+            if (window.innerWidth <= 768) {
+                setIsCollapsed(true);
+            } else {
+                setIsCollapsed(false);
+            }
+        };
+        handleResize();
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
     const ViewStrategies = {
         GRID: <GridView tasks={displayTasks} allTasks={tasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} onRestore={handleRestoreTask} />,
         LIST: <ListView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} onRestore={handleRestoreTask} />,
         CALENDAR: <CalendarView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} />
     };
     return (
-        <div className="flex h-screen bg-gray-100 transition-colors duration-300">
+        <div className="flex h-screen bg-gray-100transition-colors duration-300">
             <Toaster position="top-center" reverseOrder={false} />
             <WelcomeModal
                 isOpen={isWelcomeOpen}
@@ -440,6 +481,8 @@ const WorkspacePage = () => {
                 setTheme={setTheme}
                 user={user}
                 importantBadgeCount={importantCount}
+                isDarkMode={isDarkMode}
+                onToggleTheme={handleToggleTheme}
             />
 
             <main className="flex-1 flex flex-col h-full overflow-hidden">
