@@ -548,9 +548,11 @@ const WorkspacePage = () => {
                     viewMode={viewMode}
                     setViewMode={setViewMode}
                     onSearch={setSearchQuery}
-                    onOpenFilter={() => setIsFilterOpen(true)}
                     onImportData={handleImport}
                     onUndo={handleUndo}
+                    categories={categoriesWithColor}
+                    onApplyFilter={fetchFilteredTasks}
+                    onResetFilter={fetchTasks}
                 />
 
                 <div className="flex-1 p-6 overflow-y-auto">
@@ -571,13 +573,7 @@ const WorkspacePage = () => {
                 categories={categoriesWithColor}
             />
 
-            <FilterPanel
-                isOpen={isFilterOpen}
-                onClose={() => setIsFilterOpen(false)}
-                categories={categoriesWithColor}
-                onApplyFilter={fetchFilteredTasks}
-                onResetFilter={fetchTasks}
-            />
+
 
             <TaskDetailPanel
                 task={selectedTask}

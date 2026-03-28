@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import FilterPanel from "./FilterPanel"; // Import trực tiếp vào đây
 
-const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo }) => {
+const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo, categories, onApplyFilter, onResetFilter }) => {
   // Tự quản lý trạng thái đóng mở Filter tại đây
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const fileInputRef = useRef(null);
@@ -45,6 +45,9 @@ const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo }) => {
           <FilterPanel
             isOpen={isFilterOpen}
             onClose={() => setIsFilterOpen(false)}
+            categories={categories}
+            onApplyFilter={onApplyFilter}
+            onResetFilter={onResetFilter}
           />
         </div>
         <div className="flex items-center gap-1 pl-3 border-l border-gray-200">
