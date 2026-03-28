@@ -25,7 +25,6 @@ const CategoryModal = ({ isOpen, onClose, onAdd, editData = null, onRefresh }) =
     }
   }, [editData, isOpen]);
 
-  // Di chuyển return sớm xuống dưới các hooks để fix lỗi vi phạm Rules of Hooks
   if (!isOpen) return null;
 
   const handleSubmit = async () => {

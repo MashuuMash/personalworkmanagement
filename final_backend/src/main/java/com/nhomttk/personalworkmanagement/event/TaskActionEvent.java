@@ -15,9 +15,16 @@ public class TaskActionEvent {
         this.newStatus = newStatus;
     }
 
-    // Getters
-    public Task getTask() { return task; }
-    public String getAction() { return action; }
-    public String getOldStatus() { return oldStatus; }
-    public String getNewStatus() { return newStatus; }
+    public Task getTask() { 
+        return task; 
+    }
+    public String getAction() { 
+        return action; 
+    }
+    public String getOldStatus() { 
+        return oldStatus; 
+    }
+    public String getNewStatus() { 
+        return newStatus; 
+    }
 }

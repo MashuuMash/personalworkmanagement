@@ -40,7 +40,6 @@ public class AddTaskCommand implements ICommand {
                     String oldParentStatus = parent.getStatus();
                     parent.setStatus("IN_PROGRESS");
                     repository.save(parent);
-                    // Phát sự kiện cập nhật trạng thái cho Task cha
                     eventPublisher.publishEvent(new TaskActionEvent(parent, "UPDATE_STATUS", oldParentStatus, "IN_PROGRESS"));
                 }
             });
@@ -49,7 +48,6 @@ public class AddTaskCommand implements ICommand {
         this.savedTask = repository.save(newTask);
 
         String action = (savedTask.getParentId() != null) ? "ADD_SUBTASK" : "CREATE_TASK";
-        // Phát sự kiện tạo task mới
         eventPublisher.publishEvent(new TaskActionEvent(savedTask, action, null, "TODO"));
 
         return savedTask;

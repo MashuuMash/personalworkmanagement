@@ -17,7 +17,7 @@ public class UserStore {
 
     @PostConstruct
     public void initializeMockData() {
-        // Mock data user for testing
+
         String defaultEmail = "user@example.com";
         String defaultPassword = "P@ssw0rd123";
         String hashed = encoder.encode(defaultPassword);

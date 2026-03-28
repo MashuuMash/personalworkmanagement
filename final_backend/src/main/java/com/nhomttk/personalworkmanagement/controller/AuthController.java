@@ -68,10 +68,7 @@ public class AuthController {
         }
 
         String token = jwtUtil.generateToken(request.getEmail());
-
-        // Store token in Singleton TokenManager
         TokenManager.getInstance().storeToken(request.getEmail(), token);
-
         ResponseCookie cookie = ResponseCookie.from("jwttoken", token)
                 .httpOnly(true)
                 .secure(false)
@@ -79,7 +76,6 @@ public class AuthController {
                 .maxAge(3600)
                 .sameSite("Lax")
                 .build();
-
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(new AuthResponse("success", "Đăng nhập thành công"));
@@ -96,11 +92,9 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<AuthResponse> logout(@CookieValue(value = "jwttoken", required = false) String token) {
-        // Revoke token in Singleton TokenManager
         if (token != null && !token.isEmpty()) {
             TokenManager.getInstance().revokeToken(token);
         }
-
         ResponseCookie cookie = ResponseCookie.from("jwttoken", "")
                 .httpOnly(true)
                 .secure(false)
@@ -116,9 +110,7 @@ public class AuthController {
         if (token == null || !jwtUtil.validateToken(token)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-
         String email = jwtUtil.getEmailFromToken(token);
-    
             return userRepository.findByEmail(email)
                 .map(user -> {
                     user.setHashedPassword(null); 

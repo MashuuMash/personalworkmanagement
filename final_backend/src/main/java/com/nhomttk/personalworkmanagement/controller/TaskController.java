@@ -50,47 +50,40 @@ public class TaskController {
     @Autowired
     private TaskInvoker taskInvoker;
 
-    // 1. Lấy danh sách Task chính (Chưa hoàn thành)
     @GetMapping("/me")
     public List<Task> getMyTasks(@CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
         return taskService.getTasksByEmail(email);
     }
 
-    // 2. Lấy danh sách Task đã hoàn thành
     @GetMapping("/completed")
     public List<Task> getCompletedTasks(@CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
         return taskService.getCompletedTasksByEmail(email);
     }
 
-    // 3. Thêm mới Task (Event sẽ được phát từ Service -> AddTaskCommand)
     @PostMapping
     public Task addTask(@RequestBody Task task, @CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
         return taskService.createTask(task, email);
     }
 
-    // 4. Cập nhật thông tin chi tiết Task
     @PutMapping("/{id}")
     public Task updateTask(@PathVariable Integer id, @RequestBody Task details) {
         return taskService.updateTask(id, details); 
     }
 
-    // 5. Khôi phục Task từ trạng thái DONE về IN_PROGRESS
     @PutMapping("/{id}/restore")
     public Task restoreTask(@PathVariable Integer id) {
         return taskService.restoreTask(id);
     }
 
-    // 6. Xóa Task
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable Integer id) {  
         taskService.deleteTask(id);
         return ResponseEntity.noContent().build();
     }
 
-    // 7. Chuyển trạng thái kế tiếp (Sử dụng State Pattern trong Service)
     @PutMapping("/{taskId}/next")
     public Task moveToNext(@PathVariable Integer taskId) {
         try {
@@ -100,7 +93,6 @@ public class TaskController {
         }
     }
 
-    // 8. Hoàn tác (Undo) thao tác cuối cùng
     @PostMapping("/undo")
     public ResponseEntity<String> undoLastAction() {
         if (taskInvoker.canUndo()) {
@@ -111,14 +103,11 @@ public class TaskController {
         }
     }
 
-    // 9. Lọc công việc thông minh (Builder Pattern & Strategy Pattern)
     @PostMapping("/filter")
     public List<Task> filterTasks(@RequestBody TaskFilterDto filterDto, @CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
         return taskService.getSmartFilteredTasks(email, filterDto);
     }
-
-    // --- Các endpoint bổ trợ dữ liệu ---
 
     @GetMapping("/{taskId}/history")
     public List<TaskHistory> getTaskHistory(@PathVariable Integer taskId) {

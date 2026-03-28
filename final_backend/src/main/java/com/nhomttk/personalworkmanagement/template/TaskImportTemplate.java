@@ -22,40 +22,37 @@ import com.nhomttk.personalworkmanagement.repository.UserRepository;
 
 public abstract class TaskImportTemplate {
 
-    @Autowired protected TaskRepository taskRepository;
-    @Autowired protected UserRepository userRepository;
-    @Autowired protected ApplicationEventPublisher eventPublisher;
-    @Autowired protected MongoTemplate mongoTemplate;
-    @Autowired protected CategoryRepository categoryRepository;
+    @Autowired 
+    protected TaskRepository taskRepository;
 
-    // ✅ ADAPTER injected (CORE FIX)
-    @Autowired protected SpreadsheetTaskAdapter adapter;
+    @Autowired 
+    protected UserRepository userRepository;
 
-    // ===== TEMPLATE METHOD =====
+    @Autowired 
+    protected ApplicationEventPublisher eventPublisher;
+
+    @Autowired 
+    protected MongoTemplate mongoTemplate;
+
+    @Autowired 
+    protected CategoryRepository categoryRepository;
+
+    @Autowired 
+    protected SpreadsheetTaskAdapter adapter;
+
     public final List<Task> importTasks(MultipartFile file, String email) {
 
         List<Map<String, String>> rawData = parseFile(file);
-
-        // ✅ ALWAYS use adapter here (no subclass override)
         List<ImportTask> importTasks = adapter.convert(rawData);
         
-        // ✅ Cast to List<Task> since ImportTask extends Task
         return saveTasks((List<Task>) (List<?>) importTasks, email);
     }
 
-    // ONLY parsing differs per format
     protected abstract List<Map<String, String>> parseFile(MultipartFile file);
-
-    // ===== FIXED SAVE LOGIC =====
-    // ✅ Updated to accept any List that extends Task
     protected List<Task> saveTasks(List<? extends Task> tasks, String email) {
 
         User user = userRepository.findByEmail(email).orElseThrow();
-
-        // ===== PRELOAD TASKS =====
         List<Task> existingTasks = taskRepository.findByUserId(user.getId());
-
-        // ===== PRELOAD CATEGORIES (KEY = name|color) =====
         Map<String, Category> categoryMap = categoryRepository.findByUserId(email)
                 .stream()
                 .collect(Collectors.toMap(
@@ -66,21 +63,15 @@ public abstract class TaskImportTemplate {
         Task currentParent = null;
 
         for (Task t : tasks) {
-
-            // ===== 1. DUPLICATE CHECK =====
             boolean exists = existingTasks.stream().anyMatch(e ->
                     equalsIgnoreCase(e.getTitle(), t.getTitle()) &&
                     equalsIgnoreCase(e.getDescription(), t.getDescription()) &&
                     equalsIgnoreCase(e.getPriority(), t.getPriority())
             );
-
             if (exists) continue;
 
             t.setUserId(user.getId());
             t.setId(generateNextId());
-
-            // ===== 2. CATEGORY RESOLUTION =====
-            // Check if this is an ImportTask with category fields
             if (t instanceof ImportTask) {
                 ImportTask importTask = (ImportTask) t;
                 String categoryName = importTask.getCategoryName();
@@ -104,7 +95,6 @@ public abstract class TaskImportTemplate {
                 }
             }
 
-            // ===== 3. SAVE (PARENT/SUBTASK) =====
             if (t.getParentId() == null) {
 
                 currentParent = taskRepository.save(t);
@@ -128,7 +118,6 @@ public abstract class TaskImportTemplate {
         return savedTasks;
     }
 
-    // ===== ID =====
     private synchronized Integer generateNextId() {
         Query query = new Query().with(Sort.by(Sort.Direction.DESC, "id")).limit(1);
         Task last = mongoTemplate.findOne(query, Task.class);

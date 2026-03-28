@@ -1,23 +1,11 @@
 export default function OverlayPanel({ isSignUp, setIsSignUp }) {
   return (
     <div
-      className={`
-      hidden md:flex
-      absolute top-0 right-0 w-1/2 h-full 
-      flex-col
-      px-10
-      py-16
-
-      flex items-center justify-center text-white
+      className={`hidden md:flex absolute top-0 right-0 w-1/2 h-full flex-col px-10 py-16 flex items-center justify-center text-white
       transition-transform duration-700 ease-in-out
-        bg-gradient-to-r
-        from-blue-500
-        via-blue-400
-        to-cyan-400
+      bg-gradient-to-r from-blue-500 via-blue-400 to-cyan-400
       dark:bg-[linear-gradient(to_top,#09203f_0%,#537895_100%)]
-      ${
-        isSignUp ? '-translate-x-full' : 'translate-x-0'
-      }`}
+      ${isSignUp ? '-translate-x-full' : 'translate-x-0'}`}
     >
 
 
@@ -29,12 +17,7 @@ export default function OverlayPanel({ isSignUp, setIsSignUp }) {
           </p>
           <button
             onClick={() => setIsSignUp(true)}
-            className="border-2 border-white text-white 
-                       rounded-full px-8 py-3 
-                       hover:bg-white hover:text-black
-                       transition font-semibold
-                       max-w-max
-                       mx-auto"
+            className="border-2 border-white text-white rounded-full px-8 py-3 hover:bg-white hover:text-black transition font-semibold max-w-max mx-auto"
           >
             Sign Up
           </button>
@@ -47,13 +30,7 @@ export default function OverlayPanel({ isSignUp, setIsSignUp }) {
           </p>
           <button
             onClick={() => setIsSignUp(false)}
-            className="border-2 border-white text-white 
-                       rounded-full px-8 py-3 
-                       hover:bg-white hover:text-black
-                       transition font-semibold
-                       max-w-max
-                       mx-auto
-                       "
+            className="border-2 border-white text-white rounded-full px-8 py-3 hover:bg-white hover:text-black transition font-semibold max-w-max mx-auto"
           >
             Sign In
           </button>

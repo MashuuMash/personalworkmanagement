@@ -35,8 +35,6 @@ public class CsvTaskExportService extends TaskExportTemplate {
 
         csv.append("Loại,Tiêu đề,Trạng thái,Độ ưu tiên,Hạn chót,Mô tả,Category,Color\n");
 
-        // ===== PRELOAD ALL CATEGORIES =====
-        // ⚠️ Assuming all tasks belong to same user
         String userId = parentTasks.isEmpty() ? null : parentTasks.get(0).getUserId();
         String catUserId = null;
 if (userId != null) {
@@ -58,7 +56,6 @@ if (catUserId != null) {
                     .collect(Collectors.toMap(Category::getId, c -> c));
         }
 
-        // ===== BUILD CSV =====
         for (Task parent : parentTasks) {
 
             String[] cat = getCategoryInfo(categoryMap, parent.getCategoryId());

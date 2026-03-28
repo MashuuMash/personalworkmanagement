@@ -130,7 +130,6 @@ public class Task {
     @Transient
     private TaskState taskState;
 
-    // Khởi tạo trạng thái dựa trên String status từ DB
     public void applyState() {
         if ("IN_PROGRESS".equals(this.status)) {
             this.taskState = new InProgressState();
@@ -146,7 +145,7 @@ public class Task {
             applyState();
         }
         this.taskState.next(this);
-        this.status = this.taskState.getStatusName(); // Cập nhật String để lưu vào DB
+        this.status = this.taskState.getStatusName();
     }
 
     public void setTaskState(TaskState taskState) {

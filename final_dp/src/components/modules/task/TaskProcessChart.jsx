@@ -1,7 +1,6 @@
 import React from 'react';
 
 const TaskProcessChart = ({ tasks }) => {
-    // Logic tinh toan cac con so (Observer Logic)
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -14,7 +13,7 @@ const TaskProcessChart = ({ tasks }) => {
         return new Date(t.deadline) < today;
     }).length;
 
-    const total = tasks.length || 1; // Tranh loi chia cho 0
+    const total = tasks.length || 1;
 
     return (
         <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm mb-6">

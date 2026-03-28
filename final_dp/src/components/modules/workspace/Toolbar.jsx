@@ -1,18 +1,17 @@
-import React, { useState, useRef } from "react"; // Thêm useState ở đây
+import React, { useState, useRef } from "react";
 import {
   Search, Filter, LayoutGrid, List, Calendar,
   Upload, Download, FileJson, FileSpreadsheet, Undo2
 } from 'lucide-react';
-import FilterPanel from "./FilterPanel"; // Import trực tiếp vào đây
+import FilterPanel from "./FilterPanel";
 
 const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo, categories, onApplyFilter, onResetFilter }) => {
-  // Tự quản lý trạng thái đóng mở Filter tại đây
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const fileInputRef = useRef(null);
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file && onImportData) {
-      onImportData(file); // 4. Gửi file lên cho WorkspacePage xử lý
+      onImportData(file);
     }
   }
   const handleExportCSV = () => {
@@ -31,17 +30,15 @@ const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo, catego
           />
         </div>
 
-        {/* Cụm nút Lọc */}
-        <div className="relative"> {/* Phải có relative để FilterPanel hít theo */}
+        <div className="relative">
           <button
-            onClick={() => setIsFilterOpen(!isFilterOpen)} // Đảo trạng thái khi bấm
+            onClick={() => setIsFilterOpen(!isFilterOpen)}
             className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 rounded-xl border border-gray-200 text-sm font-bold transition-all active:scale-95"
           >
             <Filter size={16} />
             <span>Lọc</span>
           </button>
 
-          {/* Hiển thị FilterPanel ngay tại đây */}
           <FilterPanel
             isOpen={isFilterOpen}
             onClose={() => setIsFilterOpen(false)}
@@ -68,7 +65,7 @@ const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo, catego
           <button
             title="Xuất ra CSV (Factory Method)"
             className="p-2 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all active:scale-95"
-            onClick={handleExportCSV} // <--- GỌI HÀM EXPORT TẠI ĐÂY
+            onClick={handleExportCSV}
           >
             <Download size={18} />
           </button>
@@ -82,7 +79,6 @@ const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo, catego
         </div>
       </div>
 
-      {/* Cụm View Mode giữ nguyên như cũ */}
       <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200">
         <button onClick={() => setViewMode('GRID')} className={`p-2 rounded-lg ${viewMode === 'GRID' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-400'}`}>
           <LayoutGrid size={18} />

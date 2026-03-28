@@ -30,17 +30,14 @@ public class ConfigController {
     public ResponseEntity<Map<String, Object>> getConfig(@CookieValue("jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
         User user = userRepository.findByEmail(email).orElseThrow();
-    
         UserConfig config = configRepository.findByUserId(user.getId())
                         .orElse(new UserConfig(user.getId(), "LIGHT"));
-    
         config.applyState();
-    
         Map<String, Object> response = new HashMap<>();
         response.put("theme", config.getTheme());
         response.put("palette", config.fetchColors());
-    
-            return ResponseEntity.ok(response);
+
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/theme")
@@ -67,7 +64,6 @@ public class ConfigController {
         } else {
             config.setTheme("LIGHT");
         }
-
         return ResponseEntity.ok(configRepository.save(config));
     }
     

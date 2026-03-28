@@ -36,23 +36,17 @@ public class SpreadsheetTaskAdapter implements TaskDataAdapter {
             String deadlineStr = row.get("Hạn chót");
             String categoryName = row.get("Category");
             String categoryColor = row.get("Color");
-
-            // Parse date
             Date deadline = parseDate(deadlineStr);
 
-            // Create task using factory (but we need to set userId and categoryId later)
-            // Since we don't have userId and categoryId at this point, we'll create a basic task
-            // and then cast to ImportTask for additional fields
             Task baseTask = taskFactory.createTask(
                 title != null ? title.replace("   └─ ", "").trim() : "",
                 description,
-                null,  // userId will be set in template
-                null,  // categoryId will be set in template
+                null,
+                null,
                 deadline,
                 priority
             );
             
-            // Create ImportTask and copy fields from base task
             ImportTask task = new ImportTask();
             task.setTitle(baseTask.getTitle());
             task.setDescription(baseTask.getDescription());
@@ -60,23 +54,18 @@ public class SpreadsheetTaskAdapter implements TaskDataAdapter {
             task.setPriority(baseTask.getPriority());
             task.setStatus(baseTask.getStatus());
             
-            // Set ImportTask specific fields
             task.setCategoryName(categoryName);
             task.setCategoryColor(categoryColor);
 
-            // ===== TYPE HANDLING =====
             if (type != null && type.toUpperCase().contains("MAIN")) {
                 lastParent = task;
 
             } else if (type != null && type.toUpperCase().contains("SUB") && lastParent != null) {
-                task.setParentId(-1); // marker for template
-
+                task.setParentId(-1);
             } else {
-                // fallback: treat as parent
                 lastParent = task;
             }
 
-            // ===== STATUS (override factory default if provided) =====
             if (status != null) {
                 task.setStatus(status);
             }
@@ -92,10 +81,8 @@ public class SpreadsheetTaskAdapter implements TaskDataAdapter {
             return null;
         }
         
-        // Clean the string
         dateStr = dateStr.trim();
         
-        // ✅ Primary format for your CSV date: "Fri Apr 10 07:00:00 GMT+07:00 2026"
         try {
             SimpleDateFormat sdf = new SimpleDateFormat("EEE MMM dd HH:mm:ss zzz yyyy", Locale.US);
             Date date = sdf.parse(dateStr);
@@ -105,16 +92,15 @@ public class SpreadsheetTaskAdapter implements TaskDataAdapter {
             System.out.println("Failed with primary format: " + e.getMessage());
         }
         
-        // ✅ Fallback formats in case the date format varies
         String[] fallbackFormats = {
-            "EEE MMM dd HH:mm:ss zzz yyyy",  // Fri Apr 10 07:00:00 GMT+07:00 2026
-            "EEE MMM dd yyyy HH:mm:ss zzz",  // Alternative order
-            "yyyy-MM-dd HH:mm:ss",            // 2026-04-10 07:00:00
-            "yyyy-MM-dd",                     // 2026-04-10
-            "dd/MM/yyyy HH:mm:ss",            // 10/04/2026 07:00:00
-            "dd/MM/yyyy",                     // 10/04/2026
-            "MM/dd/yyyy HH:mm:ss",            // 04/10/2026 07:00:00
-            "MM/dd/yyyy"                      // 04/10/2026
+            "EEE MMM dd HH:mm:ss zzz yyyy",
+            "EEE MMM dd yyyy HH:mm:ss zzz",
+            "yyyy-MM-dd HH:mm:ss",
+            "yyyy-MM-dd",
+            "dd/MM/yyyy HH:mm:ss",
+            "dd/MM/yyyy",
+            "MM/dd/yyyy HH:mm:ss",
+            "MM/dd/yyyy" 
         };
         
         for (String format : fallbackFormats) {
@@ -124,7 +110,6 @@ public class SpreadsheetTaskAdapter implements TaskDataAdapter {
                 System.out.println("✓ Successfully parsed with fallback format: " + format + " -> " + date);
                 return date;
             } catch (Exception e) {
-                // Continue to next format
             }
         }
         

@@ -1,11 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  X, Trash2, CheckCircle, Clock, Tag,
-  History, CalendarDays, AlignLeft, Layout,
-  Target, LayoutList, Flag, Subtitles, Edit3, Plus, ChevronRight
-} from "lucide-react";
+import { X, Trash2, CheckCircle, History, Target, LayoutList, Subtitles, Edit3, Plus, ChevronRight } from "lucide-react";
 
-// Thêm onComplete và onDelete vào props
 const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshTrigger, onRefreshWorkspace, categories }) => {
   const [history, setHistory] = useState([]);
   const [subtasks, setSubtasks] = useState([]);
@@ -13,7 +8,6 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
   const [isAddingSubtask, setIsAddingSubtask] = useState(false);
   const panelRef = useRef(null);
 
-  // Hệ thống màu sắc
   const PRIORITY_MAP = {
     HIGH: { bg: "bg-red-50", text: "text-red-600", border: "border-red-100", dot: "bg-red-500" },
     MEDIUM: { bg: "bg-amber-50", text: "text-amber-600", border: "border-amber-100", dot: "bg-amber-500" },
@@ -28,7 +22,6 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
     return date.toLocaleDateString('vi-VN');
   };
 
-  // Fetch History
   const fetchHistory = async () => {
     if (!task?.id) return;
     try {
@@ -45,14 +38,13 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
   const handleAddSubtask = async () => {
     if (!newSubtaskTitle.trim() || !task?.id) return;
 
-    // Chuẩn bị dữ liệu cho Task con (parentId trỏ về ID của Task cha)
     const subtaskData = {
       title: newSubtaskTitle.trim(),
-      parentId: task.id, // ID của Task cha
+      parentId: task.id,
       status: 'TODO',
       priority: 'MEDIUM',
-      categoryId: task.categoryId, // Kế thừa danh mục từ cha
-      userId: task.userId // Kế thừa người sở hữu từ cha
+      categoryId: task.categoryId,
+      userId: task.userId
     };
 
     try {
@@ -64,9 +56,9 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
       });
       if (res.ok) {
         const newSub = await res.json();
-        setSubtasks(prev => [...prev, newSub]); // Cập nhật danh sách hiển thị
-        setNewSubtaskTitle(""); // Xóa ô nhập liệu
-        setIsAddingSubtask(false); // Đóng ô nhập liệu
+        setSubtasks(prev => [...prev, newSub]);
+        setNewSubtaskTitle("");
+        setIsAddingSubtask(false);
         fetchHistory();
         if (onRefreshWorkspace) onRefreshWorkspace();
       } else {
@@ -78,7 +70,6 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
     }
   };
 
-  // Hàm 2: Check/Uncheck Subtask (Toggle Status)
   const handleToggleSubtask = async (sub) => {
     const newStatus = sub.status === 'DONE' ? 'TODO' : 'DONE';
 
@@ -86,7 +77,7 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
       const res = await fetch(`http://localhost:8080/api/tasks/${sub.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...sub, status: newStatus }), // Ép trạng thái mới
+        body: JSON.stringify({ ...sub, status: newStatus }),
         credentials: 'include'
       });
 
@@ -94,10 +85,9 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
         const updatedSub = await res.json();
         const newSubtasks = subtasks.map(s => s.id === sub.id ? updatedSub : s);
         setSubtasks(newSubtasks);
-        fetchHistory(); // Cập nhật timeline ngay
+        fetchHistory();
         if (onRefreshWorkspace) onRefreshWorkspace();
 
-        // Kiểm tra để hoàn thành cha
         if (newStatus === 'DONE') {
           const allDone = newSubtasks.every(s => s.status === 'DONE');
           if (allDone && newSubtasks.length > 0 && task.status !== 'DONE') {
@@ -108,7 +98,6 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
     } catch (err) { console.error(err); }
   };
 
-  // Hàm 3: Xóa Subtask
   const handleDeleteSubtask = async (subId) => {
     if (!window.confirm("Bạn có chắc chắn muốn xóa công việc con này?")) return;
     try {
@@ -117,7 +106,7 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
         credentials: 'include'
       });
       if (res.ok) {
-        setSubtasks(prev => prev.filter(s => s.id !== subId)); // Cập nhật danh sách hiển thị
+        setSubtasks(prev => prev.filter(s => s.id !== subId));
         fetchHistory();
         if (onRefreshWorkspace) onRefreshWorkspace();
       }
@@ -139,23 +128,19 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
 
   useEffect(() => {
     if (task?.id) {
-      fetchSubtasks(); // Hàm fetch subtasks của bạn
-      fetchHistory();  // Hàm fetch history của bạn
+      fetchSubtasks();
+      fetchHistory();
     }
   }, [task?.id, refreshTrigger]);
 
   useEffect(() => {
         const handleClickOutside = (event) => {
-            // Nếu bấm ra ngoài vùng panelRef và task đang mở thì đóng
             if (task && panelRef.current && !panelRef.current.contains(event.target)) {
                 onClose();
             }
         };
-
-        // Đăng ký sự kiện
         document.addEventListener("mousedown", handleClickOutside);
         
-        // SỬA TẠI ĐÂY: Dùng removeEventListener thay vì remove
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
@@ -165,8 +150,6 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
 
   return (
     <div ref={panelRef} className="fixed right-0 top-0 w-[420px] h-full bg-white border-l border-gray-200 shadow-2xl z-[100] flex flex-col animate-in slide-in-from-right duration-300">
-
-      {/* Header */}
       <div className="p-6 border-b border-gray-50 flex justify-between items-start bg-white">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -191,10 +174,8 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
         </div>
       </div>
 
-      {/* Main Content */}
       <div className="flex-1 overflow-y-auto p-6 space-y-8 scrollbar-hide">
 
-        {/* Title & Status */}
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             <span className="px-3 py-1 rounded-lg bg-blue-50 text-blue-600 text-[10px] font-bold uppercase border border-blue-100">
@@ -220,7 +201,6 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
           </div>
         </div>
 
-        {/* Info Grid */}
         <div className="grid grid-cols-2 gap-4">
           <div className={`p-4 rounded-3xl border-2 ${style.bg} ${style.border}`}>
             <p className={`text-[10px] font-black uppercase tracking-widest ${style.text} mb-1`}>Độ ưu tiên</p>
@@ -233,7 +213,6 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
           </div>
         </div>
 
-        {/* Description */}
         <div className="space-y-3">
           <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
             <LayoutList size={14} className="text-blue-500" /> Mô tả công việc
@@ -243,7 +222,6 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
           </div>
         </div>
 
-        {/* Subtasks Section */}
         <div className="space-y-4">
           <div className="flex justify-between items-center mb-1">
             <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
@@ -307,7 +285,6 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
           )}
         </div>
 
-        {/* History Timeline */}
         <div className="space-y-4 pb-10">
           <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
             <History size={14} className="text-blue-500" /> Lịch sử hoạt động
@@ -364,7 +341,6 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
         </div>
       </div>
 
-      {/* Actions Footer */}
       <div className="p-6 border-t border-gray-100 bg-white flex gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.02)]">
         <button
           onClick={onComplete}

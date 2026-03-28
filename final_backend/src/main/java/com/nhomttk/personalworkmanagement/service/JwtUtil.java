@@ -18,7 +18,7 @@ public class JwtUtil {
     @Value("${jwt.secret:my-super-secret-key-with-enough-length-1234567890}")
     private String secret;
 
-    private static final long EXPIRATION_MILLIS = 60 * 60 * 1000; // 1 hour
+    private static final long EXPIRATION_MILLIS = 60 * 60 * 1000;
 
     public String generateToken(String email) {
         Date now = new Date();
@@ -35,8 +35,6 @@ public class JwtUtil {
     public boolean validateToken(String token) {
         try {
             Jwts.parserBuilder().setSigningKey(getSigningKey()).build().parseClaimsJws(token);
-
-            // Check if token is revoked in TokenManager Singleton
             if (!TokenManager.getInstance().isTokenActive(token)) {
                 return false;
             }

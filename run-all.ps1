@@ -1,10 +1,8 @@
-# Run multiple services concurrently in separate windows
 param (
     [Parameter(Mandatory=$false)]
     [string]$root = (Split-Path -Parent $MyInvocation.MyCommand.Path)
 )
 
-# Khai báo danh sách service: mỗi service gồm thư mục con và lệnh chạy
 $services = @(
     @{ Path = "$root\final_backend"; Command = ".\mvnw.cmd spring-boot:run" },
     @{ Path = "$root\final_dp";      Command = "npm run dev" }

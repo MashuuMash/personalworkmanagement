@@ -45,12 +45,8 @@ const WorkspacePage = () => {
     const [isWelcomeOpen, setIsWelcomeOpen] = useState(false);
     const [hasShownWelcome, setHasShownWelcome] = useState(false);
     const [isDarkMode, setIsDarkMode] = useState(false);
-
-    // Cờ hiệu để xác định chế độ lọc: true = Smart Filter (BE), false = Quick Filter (FE)
     const [isSmartFiltering, setIsSmartFiltering] = useState(false);
 
-
-    // 1. Quản lý Theme (Sáng/Tối)
     useEffect(() => {
         const fetchThemeConfig = async () => {
             try {
@@ -87,7 +83,7 @@ const WorkspacePage = () => {
             toast.error("Không thể thay đổi giao diện");
         }
     };
-    // 2. Fetch dữ liệu Task từ Backend
+
     useEffect(() => {
         const initWorkspace = async () => {
             try {
@@ -102,8 +98,6 @@ const WorkspacePage = () => {
                     const userData = await profileRes.json();
                     setUser(userData);
                 }
-
-                // THAY THẾ ĐOẠN LẤY TASK CŨ BẰNG HÀM FETCH ĐẦY ĐỦ
                 await fetchTasks();
                 await fetchCategories();
             } catch (error) {
@@ -125,7 +119,6 @@ const WorkspacePage = () => {
         }
     };
 
-    // 3. Logic Lọc sidebar
     const SidebarStrategies = {
         ALL: (ts) => {
             const today = new Date();
@@ -134,8 +127,6 @@ const WorkspacePage = () => {
             return ts.filter(t => {
                 const isDone = t.status === 'DONE';
                 const isOverdue = t.deadline && new Date(t.deadline) < today;
-
-                // Chỉ giữ lại những task CHƯA xong VÀ CHƯA quá hạn
                 return !isDone && !isOverdue;
             });
         },
@@ -159,7 +150,7 @@ const WorkspacePage = () => {
         },
         OVERDUE: (ts) => {
             const today = new Date();
-            today.setHours(0, 0, 0, 0); // Đặt về 0h để so sánh chính xác ngày
+            today.setHours(0, 0, 0, 0);
             return ts.filter(t =>
                 t.status !== 'DONE' &&
                 t.deadline &&
@@ -170,12 +161,8 @@ const WorkspacePage = () => {
         CATEGORY: (ts, catId) => ts.filter(t => t.status !== 'DONE' && String(t.categoryId) === String(catId))
     };
 
-    // 3. Logic hiển thị Task (đã tối ưu)
     const getDisplayTasks = () => {
         let result = [...tasks];
-
-        // Nếu đang ở chế độ lọc thông minh, bỏ qua hoàn toàn logic của Sidebar.
-        // Chỉ áp dụng tìm kiếm trên kết quả đã được server trả về.
         if (isSmartFiltering) {
             if (searchQuery) {
                 return result.filter(t => t.title.toLowerCase().includes(searchQuery.toLowerCase()));
@@ -183,13 +170,11 @@ const WorkspacePage = () => {
             return result;
         }
 
-        // Nếu ở chế độ lọc thường (mặc định), áp dụng logic của Sidebar.
         const sidebarFilterStrategy = activeFilter.startsWith('CAT_')
             ? (ts) => SidebarStrategies.CATEGORY(ts, activeFilter.replace('CAT_', ''))
             : (SidebarStrategies[activeFilter] || SidebarStrategies.ALL);
         result = sidebarFilterStrategy(result);
 
-        // Cuối cùng, luôn áp dụng bộ lọc tìm kiếm.
         if (searchQuery) {
             return result.filter(t => t.title.toLowerCase().includes(searchQuery.toLowerCase()));
         }
@@ -197,7 +182,6 @@ const WorkspacePage = () => {
         return result;
     };
 
-    // 4. Các hàm xử lý CRUD (Kết nối Backend)
     const handleAddTask = async (taskData) => {
         const response = await fetch("http://localhost:8080/api/tasks", {
             method: "POST",
@@ -236,7 +220,6 @@ const WorkspacePage = () => {
         }
     };
 
-    // Hàm chính được gọi từ giao diện
     const handleDeleteTask = (taskId) => {
         toast((t) => (
             <div className="flex flex-col gap-3 min-w-62.5">
@@ -289,7 +272,6 @@ const WorkspacePage = () => {
                 setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t));
                 setAllTaskData(prev => prev.map(t => t.id === taskId ? updatedTask : t));
 
-                // QUAN TRỌNG: Cập nhật lại task đang xem và kích hoạt làm mới lịch sử
                 setSelectedTask(updatedTask);
                 setRefreshDetail(prev => prev + 1);
 
@@ -321,7 +303,7 @@ const WorkspacePage = () => {
             console.error("Lỗi khi chuyển trạng thái:", error);
         }
     };
-
+    
     const handleUndo = async () => {
         try {
             const response = await fetch("http://localhost:8080/api/tasks/undo", {
@@ -354,16 +336,11 @@ const WorkspacePage = () => {
             });
 
             if (response.ok) {
-                const restoredTask = await response.json(); // Nhận task đã xóa deadline từ BE
-
-                // Cập nhật UI
+                const restoredTask = await response.json();
                 setTasks(prev => prev.filter(t => t.id !== taskId));
                 setAllTaskData(prev => prev.filter(t => t.id !== taskId));
 
-                // Mở Modal Edit ngay lập tức
                 handleOpenEdit(restoredTask);
-
-                // Thông báo nhắc nhở
                 toast.success("Đã khôi phục thành công! Vui lòng đặt hạn chót mới.", {
                     duration: 4000,
                 });
@@ -389,7 +366,6 @@ const WorkspacePage = () => {
     }));
 
     const fetchTasks = async () => {
-        // Đánh dấu đây là chế độ lọc thường (lấy data gốc)
         setIsSmartFiltering(false);
 
         try {
@@ -443,13 +419,12 @@ const WorkspacePage = () => {
             const res = await fetch("http://localhost:8080/api/tasks/import", {
                 method: "POST",
                 body: formData,
-                credentials: 'include' // Để gửi kèm Cookie JWT
+                credentials: 'include'
             });
 
             if (res.ok) {
                 const data = await res.json();
                 toast.success("Nhập dữ liệu thành công!");
-                // Gọi hàm fetchTasks và fetchCategories để cập nhật lại danh sách trên giao diện
                 await fetchCategories();
                 await fetchTasks();
             } else {
@@ -459,9 +434,6 @@ const WorkspacePage = () => {
             console.error("Lỗi kết nối:", error);
         }
     };
-    // Xem xét xoá useEffect phụ thuộc vào [activeFilter] để filter chạy trên client.
-    // Loại bỏ việc gọi API lặp lại làm ghi đè state mâu thuẫn do response cache.
-    // (Đã xoá)
 
     useEffect(() => {
         if (allTaskData.length > 0 && !hasShownWelcome) {
@@ -476,7 +448,6 @@ const WorkspacePage = () => {
                 return t.status !== 'DONE' && (t.priority === 'HIGH' || isNearDeadline);
             }).length;
 
-            // 3. Nếu có task thì hiện Modal
             if (importantCount > 0) {
                 setIsWelcomeOpen(true);
                 setHasShownWelcome(true);
@@ -486,7 +457,6 @@ const WorkspacePage = () => {
 
     const importantCount = SidebarStrategies.IMPORTANT(allTaskData).length;
 
-    // Cấu hình CTRL + z cho undo
     useEffect(() => {
         const handleKeyDown = (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
@@ -536,7 +506,6 @@ const WorkspacePage = () => {
                 activeFilter={activeFilter}
                 onFilterChange={(newFilter) => {
                     setActiveFilter(newFilter);
-                    // Nếu đang lọc thông minh, bấm vào Sidebar sẽ reset về lọc thường
                     if (isSmartFiltering) {
                         fetchTasks();
                     }

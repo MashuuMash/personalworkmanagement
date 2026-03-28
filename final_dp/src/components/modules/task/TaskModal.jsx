@@ -12,12 +12,10 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
     status: 'TODO',
   });
 
-  // Tự động điền dữ liệu nếu là chế độ CHỈNH SỬA
   useEffect(() => {
     if (editTask && isOpen) {
       setTask(editTask);
     } else if (!editTask && isOpen) {
-      // Reset về mặc định nếu là THÊM MỚI
       setTask({ title: '', description: '', priority: 'MEDIUM', categoryId: '', deadline: '', status: 'TODO' });
     }
   }, [editTask, isOpen]);
@@ -36,6 +34,7 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
             return;
         }
     }
+
     const submitData = {
       ...task,
       title: task.title.trim(),
@@ -59,8 +58,6 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
   return (
     <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50">
       <div className="bg-white rounded-3xl w-[500px] shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
-        
-        {/* Header - Đổi tiêu đề động */}
         <div className="px-8 py-6 border-b border-gray-50 flex justify-between items-center bg-white">
           <h2 className="text-xl font-black text-gray-800 uppercase tracking-tight flex items-center gap-3">
             <div className="w-1.5 h-6 bg-blue-600 rounded-full"></div>
@@ -71,9 +68,7 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
           </button>
         </div>
 
-        {/* Body */}
         <div className="p-8 space-y-6">
-          {/* Tiêu đề */}
           <div className="space-y-2">
             <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Tiêu đề công việc</label>
             <input 
@@ -86,7 +81,6 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
             />
           </div>
 
-          {/* Mô tả */}
           <div className="space-y-2">
             <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Mô tả chi tiết</label>
             <textarea 
@@ -99,7 +93,6 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            {/* Danh mục - Sử dụng categories truyền từ Workspace xuống */}
             <div className="space-y-2">
               <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Danh mục</label>
               <select 
@@ -114,7 +107,6 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
               </select>
             </div>
 
-            {/* Hạn chót */}
             <div className="space-y-2">
               <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Hạn chót</label>
               <input 
@@ -127,7 +119,6 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
             </div>
           </div>
 
-          {/* Độ ưu tiên */}
           <div className="space-y-2">
             <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Mức độ quan trọng</label>
             <div className="flex bg-gray-50 p-1.5 rounded-2xl border border-gray-100">
@@ -148,8 +139,7 @@ const TaskModal = ({ isOpen, onClose, onAdd, onUpdate, editTask, categories }) =
             </div>
           </div>
         </div>
-
-        {/* Footer */}
+        
         <div className="p-8 bg-gray-50/50 flex gap-3">
           <button onClick={onClose} className="flex-1 py-4 text-sm font-bold text-gray-400 hover:text-gray-600 transition-colors">
             Đóng

@@ -10,7 +10,6 @@ const Taskcard = ({ task, onClick, categories, refreshTrigger, onRestore }) => {
 
   const currentStyle = PRIORITY_MAP[task.priority] || PRIORITY_MAP.LOW;
 
-  // 2. Tìm thông tin Category dựa trên ID trong task
   const categoryInfo = categories?.find(c => String(c.id) === String(task.categoryId)) || {
     name: "General",
     color: "bg-gray-400"
@@ -24,7 +23,6 @@ const Taskcard = ({ task, onClick, categories, refreshTrigger, onRestore }) => {
   const [subtaskCount, setSubtaskCount] = useState({ total: 0, done: 0 });
 
   useEffect(() => {
-    // Mỗi card tự đi hỏi Server: "Tôi có bao nhiêu con?"
     fetch(`http://localhost:8080/api/tasks/${task.id}/subtasks`, { credentials: 'include' })
       .then(res => res.json())
       .then(data => {
@@ -39,13 +37,14 @@ const Taskcard = ({ task, onClick, categories, refreshTrigger, onRestore }) => {
     if (subtaskCount.total === 0) return task.status === 'DONE' ? 100 : 0;
     return Math.round((subtaskCount.done / subtaskCount.total) * 100);
   };
+
   const progressPercent = calculateProgress();
+
   return (
     <div onClick={() => onClick(task)} className="group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col h-full">
       <div className={`absolute left-0 top-0 h-full w-1 ${currentStyle.dot}`}></div>
 
       <div className="flex justify-between items-center mb-3">
-        {/* 3. Hiển thị Tên và Màu sắc động của Category */}
         <span className={`text-[10px] font-bold uppercase tracking-wider text-white ${categoryInfo.color} px-2 py-1 rounded-md shadow-sm`}>
           {categoryInfo.name}
         </span>
@@ -58,16 +57,15 @@ const Taskcard = ({ task, onClick, categories, refreshTrigger, onRestore }) => {
         {task.title}
       </h3>
 
-      {/* Progress Section */}
       <div className="mb-5 space-y-2">
         <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest text-gray-400">
           <span>{progressPercent === 100 ? 'COMPLETED' : 'PROGRESS'}</span>
-          <span>{progressPercent}%</span> {/* Hiển thị con số thực tế */}
+          <span>{progressPercent}%</span>
         </div>
         <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
           <div
             className={`h-full ${getStatusColor()} transition-all duration-500 ease-out`}
-            style={{ width: `${progressPercent}%` }} // Thanh bar chạy theo % thực
+            style={{ width: `${progressPercent}%` }}
           ></div>
         </div>
       </div>

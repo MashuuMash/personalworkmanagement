@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Info, TriangleAlert, CircleX, CircleCheck, X } from "lucide-react";
 
 const typeStyles = {
   info: "border-blue-300 bg-blue-100 text-blue-800",
@@ -8,10 +9,10 @@ const typeStyles = {
 };
 
 const iconMap = {
-  "info-circle": "ℹ️",
-  "warning-triangle": "⚠️",
-  "error-circle": "❌",
-  "check-circle": "✅",
+  "info-circle": <Info className="w-5 h-5" />,
+  "warning-triangle": <TriangleAlert className="w-5 h-5" />,
+  "error-circle": <CircleX className="w-5 h-5" />,
+  "check-circle": <CircleCheck className="w-5 h-5" />,
 };
 
 export default function Alert({ alert, onClose, style, responsiveStyle }) {
@@ -27,7 +28,7 @@ export default function Alert({ alert, onClose, style, responsiveStyle }) {
   }, [onClose]);
 
   const alertStyle = typeStyles[alert.type] || typeStyles.info;
-  const icon = iconMap[alert.icon] || "ℹ️";
+  const icon = iconMap[alert.icon] || <Info className="w-5 h-5" />;
 
   return (
     <div
@@ -55,7 +56,7 @@ export default function Alert({ alert, onClose, style, responsiveStyle }) {
                 className="text-sm opacity-70 hover:opacity-100"
                 aria-label="Close alert"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>

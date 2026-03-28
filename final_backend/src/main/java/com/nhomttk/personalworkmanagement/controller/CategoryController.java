@@ -29,7 +29,6 @@ public class CategoryController {
     @Autowired
     private JwtUtil jwtUtil;
 
-    // Lấy danh sách categories của user hiện tại
     @GetMapping
     public ResponseEntity<List<Category>> getCategories(@CookieValue(value = "jwttoken") String token) {
         String email = jwtUtil.getEmailFromToken(token);
@@ -38,7 +37,6 @@ public class CategoryController {
         return ResponseEntity.ok(categories);
     }
 
-    // Tạo category mới
     @PostMapping
     public ResponseEntity<Category> createCategory(@RequestBody Category category,
             @CookieValue(value = "jwttoken") String token) {
@@ -48,7 +46,6 @@ public class CategoryController {
         return ResponseEntity.ok(created);
     }
 
-    // Cập nhật category
     @PutMapping("/{id}")
     public ResponseEntity<Category> updateCategory(@PathVariable String id,
             @RequestBody Category category,
@@ -62,7 +59,6 @@ public class CategoryController {
         return ResponseEntity.notFound().build();
     }
 
-    // Xóa category
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategory(@PathVariable String id,
             @CookieValue(value = "jwttoken") String token) {
@@ -71,7 +67,6 @@ public class CategoryController {
         return ResponseEntity.noContent().build();
     }
 
-    // Lấy số lượng task của 1 category
     @GetMapping("/{categoryId}/count")
     public ResponseEntity<Map<String, Long>> getTaskCount(@PathVariable String categoryId) {
         long count = categoryService.getTaskCountByCategory(categoryId);

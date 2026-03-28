@@ -1,4 +1,3 @@
-// CalendarView.jsx
 import React, { useState } from "react";
 import { ChevronLeft, ChevronRight, CheckCircle2, X, Calendar as CalendarIcon, AlertCircle } from "lucide-react";
 
@@ -32,10 +31,8 @@ const CalendarView = ({ tasks, onTaskClick, categories }) => {
     };
 
     return (
-        // Loại bỏ h-full và overflow-hidden để không bị cắt mất phần dưới
         <div className="flex flex-col bg-white rounded-3xl border border-gray-300 shadow-sm overflow-hidden">
             
-            {/* Header */}
             <div className="flex items-center justify-between p-4 md:p-6 border-b border-gray-300">
                 <div className="flex flex-col">
                     <h2 className="text-xl md:text-2xl font-black text-gray-800 uppercase tracking-tighter">
@@ -49,32 +46,26 @@ const CalendarView = ({ tasks, onTaskClick, categories }) => {
                 </div>
             </div>
 
-            {/* Hàng Thứ: Bỏ nền xám */}
             <div className="grid grid-cols-7 border-b border-gray-50">
                 {['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'].map(d => (
                     <div key={d} className="py-2 md:py-3 text-center text-[9px] md:text-[10px] font-black text-gray-400 uppercase tracking-widest">{d}</div>
                 ))}
             </div>
 
-            {/* Grid Lịch: Xử lý Border thông minh */}
             <div className="grid grid-cols-7 ">
-                {/* Ô trống đầu tháng: Chỉ kẻ viền phải và dưới nếu không phải ô cuối hàng */}
                 {Array.from({ length: startDay }).map((_, i) => (
                     <div key={`empty-${i}`} className="min-h-[100px] md:min-h-[120px] border-b border-r border-gray-50/50"></div>
                 ))}
 
-                {/* Các ngày trong tháng */}
                 {Array.from({ length: totalDays }).map((_, i) => {
                     const day = i + 1;
                     const dayTasks = getTasksForDate(day);
-                    // Kiểm tra xem ô có nằm ở cột cuối cùng bên phải không để bỏ border-r
                     const isLastColumn = (startDay + day) % 7 === 0;
 
                     return (
                         <div 
                             key={day}
                             onClick={() => dayTasks.length > 0 && setSelectedDateTasks({ day, tasks: dayTasks })}
-                            // border-r chỉ hiện nếu không phải cột cuối, border-b giúp chia hàng
                             className={`group min-h-[100px] md:min-h-[120px] p-2 border-b border-gray-200/50 transition-all cursor-pointer relative ${!isLastColumn ? 'border-r' : ''} hover:bg-blue-50/30`}
                         >
                             <span className="text-[10px] md:text-xs font-black text-gray-300 group-hover:text-blue-500 transition-colors">
@@ -102,8 +93,6 @@ const CalendarView = ({ tasks, onTaskClick, categories }) => {
                     );
                 })}
             </div>
-
-            {/* Modal Popup giữ nguyên logic cũ */}
             {selectedDateTasks && (
                 <div className="fixed inset-0 z-200 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm">
                     <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">

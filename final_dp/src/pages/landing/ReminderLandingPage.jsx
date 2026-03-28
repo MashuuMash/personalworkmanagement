@@ -41,7 +41,6 @@ export default function ReminderLandingPage() {
 
   return (
     <div className="min-h-screen bg-white text-gray-800">
-      {/* HEADER */}
       <header className="border-b">
         <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
           <h1 className="text-xl font-semibold text-blue-600">TaskFlow</h1>
@@ -51,7 +50,6 @@ export default function ReminderLandingPage() {
         </div>
       </header>
 
-      {/* HERO */}
       <section className="max-w-6xl mx-auto px-6 py-20 text-center">
         <h2 className="text-4xl font-bold text-blue-600 mb-6">
           Hệ thống quản lý công việc cá nhân
@@ -68,13 +66,11 @@ export default function ReminderLandingPage() {
         </div>
       </section>
 
-      {/* FEATURE HIGHLIGHTS */}
       <section className="max-w-6xl mx-auto px-6 pb-24">
         <h3 className="text-3xl font-semibold text-center text-blue-600 mb-12">
           Các chức năng nổi bật
         </h3>
 
-        {/* 2 rows × 3 columns */}
         <div className="grid md:grid-cols-3 gap-8">
           {highlights.map((f, i) => (
             <div
@@ -94,7 +90,6 @@ export default function ReminderLandingPage() {
         </div>
       </section>
 
-      {/* CTA */}
       <section className="bg-blue-600 text-white text-center py-16">
         <h3 className="text-3xl font-semibold mb-4">
           Bắt đầu quản lý công việc của bạn ngay hôm nay
@@ -103,8 +98,7 @@ export default function ReminderLandingPage() {
           Đăng nhập
         </button>
       </section>
-
-      {/* FOOTER */}
+      
       <footer className="text-center py-6 text-gray-500 text-sm">
         © {new Date().getFullYear()} TaskFlow
       </footer>

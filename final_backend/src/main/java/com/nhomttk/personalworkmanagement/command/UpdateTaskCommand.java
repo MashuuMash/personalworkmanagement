@@ -6,8 +6,6 @@ import com.nhomttk.personalworkmanagement.event.TaskActionEvent;
 import com.nhomttk.personalworkmanagement.model.Task;
 import com.nhomttk.personalworkmanagement.repository.TaskRepository;
 
-// UpdateTaskCommand.java
-
 public class UpdateTaskCommand implements ICommand {
     private final TaskRepository repository;
     private final ApplicationEventPublisher eventPublisher;
@@ -25,9 +23,6 @@ public class UpdateTaskCommand implements ICommand {
         this.eventPublisher = publisher;
         this.task = task;
         this.oldStatus = oldStatus;
-        
-        // Backup dữ liệu cũ ngay lập tức từ đối tượng task hiện tại (trước khi execute lưu vào DB)
-        // Lưu ý: TaskService phải truyền vào status cũ thực sự từ DB vào biến oldStatus
         this.oldTitle = task.getTitle();
         this.oldDescription = task.getDescription();
         this.oldPriority = task.getPriority();
@@ -42,7 +37,6 @@ public class UpdateTaskCommand implements ICommand {
         if (saved.getParentId() != null) {
             action = "DONE".equals(saved.getStatus()) ? "SUBTASK_DONE" : "SUBTASK_UPDATE";
         } else {
-            // Nếu status thay đổi thì gọi là UPDATE_STATUS, nếu không thì gọi là UPDATE_TASK
             action = oldStatus.equals(saved.getStatus()) ? "UPDATE_TASK" : "UPDATE_STATUS";
         }
         eventPublisher.publishEvent(new TaskActionEvent(saved, action, oldStatus, saved.getStatus()));
@@ -52,8 +46,6 @@ public class UpdateTaskCommand implements ICommand {
     @Override
     public void undo() {
         String currentStatus = task.getStatus();
-        
-        // Khôi phục lại toàn bộ trạng thái cũ
         task.setStatus(oldStatus);
         task.setTitle(oldTitle);
         task.setDescription(oldDescription);

@@ -10,7 +10,6 @@ public class TodoState implements TaskState {
 
     @Override
     public void prev(Task task) {
-        // Không thể quay lại trước TODO
     }
 
     @Override

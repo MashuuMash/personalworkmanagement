@@ -9,14 +9,11 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* Landing and auth flow */}
         <Route path="/" element={<ReminderLandingPage />} />
         <Route path="/login" element={<AuthPage />} />
 
-        {/* Workspace system */}
         <Route path="/workspace" element={<WorkspacePage />} />
 
-        {/* Fallback */}
         <Route path="*" element={<Navigate replace to="/" />} />
 
       </Routes>

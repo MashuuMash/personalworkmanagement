@@ -12,7 +12,6 @@ const FilterPanel = ({ isOpen, onClose, categories = [], onApplyFilter, onResetF
 
   if (!isOpen) return null;
 
-  // Dữ liệu mẫu để hiển thị UI
   const priorities = [
     { value: 'HIGH', label: 'Ưu tiên cao', color: 'text-red-500' },
     { value: 'MEDIUM', label: 'Trung bình', color: 'text-amber-500' },
@@ -49,8 +48,6 @@ const FilterPanel = ({ isOpen, onClose, categories = [], onApplyFilter, onResetF
 
   return (
     <div className="absolute top-full left-0 mt-2 w-80 bg-white rounded-3xl shadow-2xl border border-gray-100 z-[100] animate-in fade-in zoom-in-95 duration-200">
-
-        {/* Header */}
         <div className="p-5 border-b border-gray-50 flex justify-between items-center bg-gray-50/50 rounded-t-3xl">
           <div className="flex items-center gap-2">
             <Filter size={16} className="text-blue-600" />
@@ -61,10 +58,8 @@ const FilterPanel = ({ isOpen, onClose, categories = [], onApplyFilter, onResetF
           </button>
         </div>
 
-        {/* Content */}
         <div className="p-5 space-y-6 overflow-y-auto max-h-[60vh]">
           
-          {/* Nhóm 1: Lọc theo Trạng thái */}
           <section className="space-y-3">
             <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
               <ChevronRight size={12} /> Trạng thái
@@ -86,7 +81,6 @@ const FilterPanel = ({ isOpen, onClose, categories = [], onApplyFilter, onResetF
             </div>
           </section>
 
-          {/* Nhóm 2: Lọc theo Độ ưu tiên */}
           <section className="space-y-3">
             <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
               <ChevronRight size={12} /> Mức độ ưu tiên
@@ -109,7 +103,6 @@ const FilterPanel = ({ isOpen, onClose, categories = [], onApplyFilter, onResetF
             </div>
           </section>
 
-          {/* Nhóm 3: Lọc theo Danh mục (Tạm thời để trống) */}
           <section className="space-y-3">
             <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
               <ChevronRight size={12} /> Danh mục
@@ -135,7 +128,6 @@ const FilterPanel = ({ isOpen, onClose, categories = [], onApplyFilter, onResetF
             )}
           </section>
 
-          {/* Nhóm 4: Lọc theo Thời gian (Deadline) */}
           <section className="space-y-3">
             <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
               <ChevronRight size={12} /> Thời gian
@@ -164,7 +156,6 @@ const FilterPanel = ({ isOpen, onClose, categories = [], onApplyFilter, onResetF
             </div>
           </section>
 
-          {/* Nhóm 5: Lọc theo Bảng chữ cái */}
           <section className="space-y-3 pb-2">
             <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
               <ChevronRight size={12} /> Bảng chữ cái
@@ -195,7 +186,6 @@ const FilterPanel = ({ isOpen, onClose, categories = [], onApplyFilter, onResetF
 
         </div>
 
-        {/* Footer: Reset & Apply */}
         <div className="p-4 border-t border-gray-50 flex gap-2">
           <button onClick={handleReset} className="flex-1 py-2 text-[10px] font-bold text-gray-400 hover:text-gray-600 transition-colors">Làm mới</button>
           <button onClick={handleApply} className="flex-[2] py-2 bg-blue-600 text-white text-[10px] font-bold rounded-xl shadow-lg shadow-blue-100 hover:bg-blue-700 transition-colors">Áp dụng</button>

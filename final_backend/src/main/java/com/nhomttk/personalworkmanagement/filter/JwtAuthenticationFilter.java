@@ -32,20 +32,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-
-        // Always allow preflight requests
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
 
         String path = request.getRequestURI();
-
-        // Skip non-API routes
         if (!path.startsWith("/api/")) {
             return true;
         }
-
-        // Skip whitelist
         return WHITELIST.contains(path);
     }
 
@@ -65,7 +59,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             );
             return;
         }
-
         filterChain.doFilter(request, response);
     }
 

@@ -21,7 +21,7 @@ const ListView = ({ tasks, onTaskClick, categories, refreshTrigger, onRestore })
         return (
             <div className="flex items-center gap-3">
                 <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden w-20 md:w-24">
-                    <div 
+                    <div
                         className={`h-full transition-all duration-500 ${percent === 100 ? 'bg-green-500' : 'bg-blue-500'}`}
                         style={{ width: `${percent}%` }}
                     />
@@ -34,7 +34,7 @@ const ListView = ({ tasks, onTaskClick, categories, refreshTrigger, onRestore })
     return (
         <div className="w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white transition-all shadow-sm">
             <div className="min-w-175 md:min-w-full flex flex-col">
-                
+
                 <div className="grid grid-cols-12 gap-4 px-6 py-4 border-b border-gray-100 text-[10px] font-black uppercase tracking-widest text-gray-400 items-center">
                     <div className="col-span-5 md:col-span-4 lg:col-span-4">Tiêu đề</div>
                     <div className="hidden md:block md:col-span-2 text-center">Danh mục</div>
@@ -48,7 +48,7 @@ const ListView = ({ tasks, onTaskClick, categories, refreshTrigger, onRestore })
                     {tasks.map(task => {
                         const cat = categories.find(c => String(c.id) === String(task.categoryId)) || { name: 'General', color: 'bg-gray-400' };
                         return (
-                            <div 
+                            <div
                                 key={task.id}
                                 onClick={() => onTaskClick(task)}
                                 className="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-gray-50/80 transition-all cursor-pointer group"
@@ -83,7 +83,7 @@ const ListView = ({ tasks, onTaskClick, categories, refreshTrigger, onRestore })
 
                                 <div className="col-span-2 md:col-span-2 lg:col-span-1 flex justify-center items-center">
                                     {task.status === 'DONE' && (
-                                        <button 
+                                        <button
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 onRestore(task.id);

@@ -5,7 +5,6 @@ import com.nhomttk.personalworkmanagement.model.Task;
 public class DoneState implements TaskState {
     @Override
     public void next(Task task) {
-        // Đã xong thì không đi tiếp nữa
     }
 
     @Override

@@ -12,7 +12,6 @@ public abstract class TaskExportTemplate {
 
     @Autowired
     protected CategoryRepository categoryRepository;
-    // TEMPLATE METHOD
     public final String export(String email) {
         List<Task> tasks = fetchTasks(email);
         return buildOutput(tasks);

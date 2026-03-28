@@ -5,22 +5,20 @@ const WelcomeModal = ({ isOpen, onClose, count }) => {
     if (!isOpen) return null;
 
     return (
-        <div 
+        <div
             className="fixed inset-0 z-9999 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-            onClick={onClose} // Bấm ra ngoài để đóng
+            onClick={onClose}
         >
-            <div 
+            <div
                 className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in duration-300"
-                onClick={e => e.stopPropagation()} // Ngăn đóng khi bấm vào thân modal
+                onClick={e => e.stopPropagation()}
             >
-                {/* Header với nút X */}
                 <div className="flex justify-end p-4">
                     <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full text-gray-400 transition-colors">
                         <X size={20} />
                     </button>
                 </div>
-
-                {/* Nội dung chính */}
+                
                 <div className="px-8 pb-10 text-center">
                     <div className="inline-flex items-center justify-center w-20 h-20 bg-amber-50 rounded-full mb-6 text-amber-500 animate-bounce">
                         <Star size={40} fill="currentColor" />

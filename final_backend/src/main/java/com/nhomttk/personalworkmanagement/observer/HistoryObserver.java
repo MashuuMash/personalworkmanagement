@@ -17,7 +17,7 @@ public class HistoryObserver {
     @Autowired
     private TaskHistoryRepository taskHistoryRepository;
 
-    @EventListener // Spring sẽ tự động gọi hàm này khi có TaskActionEvent phát ra
+    @EventListener
     public void onTaskAction(TaskActionEvent event) {
         Task task = event.getTask();
         TaskHistory history = new TaskHistory();

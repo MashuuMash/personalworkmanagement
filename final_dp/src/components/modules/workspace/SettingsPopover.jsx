@@ -19,9 +19,7 @@ const SettingsPopover = ({ isOpen, onClose, isDarkMode, onToggleTheme, onLogout,
   return (
     <div
       ref={popoverRef}
-      className={`absolute z-100 w-60 bg-white rounded-2xl shadow-xl border border-gray-100 dark:border-gray-200 p-2 transition-all duration-200 animate-in fade-in slide-in-from-bottom-2 ${isCollapsed ? 'left-full ml-2 bottom-4' : 'right-0 bottom-14'
-        }`}
-    >
+      className={`absolute z-100 w-60 bg-white rounded-2xl shadow-xl border border-gray-100 dark:border-gray-200 p-2 transition-all duration-200 animate-in fade-in slide-in-from-bottom-2 ${isCollapsed ? 'left-full ml-2 bottom-4' : 'right-0 bottom-14'}`}>
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between px-3 py-3 hover:bg-gray-50 dark:hover:bg-gray-200/50 rounded-xl transition-colors group">
           <div className="flex items-center gap-3">
