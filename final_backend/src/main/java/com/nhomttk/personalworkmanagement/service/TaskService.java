@@ -1,6 +1,7 @@
 package com.nhomttk.personalworkmanagement.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -8,20 +9,23 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.nhomttk.personalworkmanagement.adapter.SpreadsheetTaskAdapter;
+import com.nhomttk.personalworkmanagement.builder.TaskQueryBuilder;
 import com.nhomttk.personalworkmanagement.command.AddTaskCommand;
 import com.nhomttk.personalworkmanagement.command.DeleteTaskCommand;
 import com.nhomttk.personalworkmanagement.command.ICommand;
 import com.nhomttk.personalworkmanagement.command.TaskInvoker;
 import com.nhomttk.personalworkmanagement.command.UpdateTaskCommand;
+import com.nhomttk.personalworkmanagement.dto.TaskFilterDto;
 import com.nhomttk.personalworkmanagement.factory.TaskFactory;
 import com.nhomttk.personalworkmanagement.model.Task;
 import com.nhomttk.personalworkmanagement.model.User;
 import com.nhomttk.personalworkmanagement.repository.TaskRepository;
 import com.nhomttk.personalworkmanagement.repository.UserRepository;
+import com.nhomttk.personalworkmanagement.strategy.TaskSortStrategy;
 import com.nhomttk.personalworkmanagement.template.CsvTaskExportService;
 import com.nhomttk.personalworkmanagement.template.CsvTaskImportService;
 import com.nhomttk.personalworkmanagement.template.ExcelTaskImportService;
@@ -42,9 +46,6 @@ public class TaskService {
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
-    private SpreadsheetTaskAdapter taskAdapter;
-
-    @Autowired
     private TaskInvoker taskInvoker;
 
     @Autowired
@@ -59,7 +60,9 @@ public class TaskService {
     @Autowired
     private CsvTaskExportService csvExportService;
 
-    // --- CÁC HÀM GET, CREATE, UPDATE, DELETE GIỮ NGUYÊN NHƯ VỪA CẬP NHẬT ---
+    @Autowired
+    private Map<String, TaskSortStrategy> sortStrategies;
+
     public List<Task> getTasksByEmail(String email) {
         User user = userRepository.findByEmail(email).orElseThrow();
         return taskRepository.findByUserIdAndParentIdIsNullAndStatusNot(user.getId(), "DONE");
@@ -68,6 +71,31 @@ public class TaskService {
     public List<Task> getCompletedTasksByEmail(String email) {
         User user = userRepository.findByEmail(email).orElseThrow();
         return taskRepository.findByUserIdAndParentIdIsNullAndStatus(user.getId(), "DONE");
+    }
+
+    public List<Task> getSmartFilteredTasks(String email, TaskFilterDto filterDto) {
+        User user = userRepository.findByEmail(email).orElseThrow();
+
+        Query query = new TaskQueryBuilder()
+                .withBaseConditions(String.valueOf(user.getId()))
+                .withStatus(filterDto.getStatus())
+                .withPriority(filterDto.getPriority())
+                .withCategoryIds(filterDto.getCategoryIds())
+                .build();
+
+        if (StringUtils.hasText(filterDto.getSortTime())) {
+            TaskSortStrategy strategy = sortStrategies.get("timeSortStrategy");
+            if (strategy != null) {
+                strategy.applySort(query, filterDto.getSortTime());
+            }
+        } else if (StringUtils.hasText(filterDto.getSortAlpha())) {
+            TaskSortStrategy strategy = sortStrategies.get("alphaSortStrategy");
+            if (strategy != null) {
+                strategy.applySort(query, filterDto.getSortAlpha());
+            }
+        }
+
+        return mongoTemplate.find(query, Task.class);
     }
 
     public Task createTask(Task taskDto, String email) {
@@ -112,8 +140,6 @@ public class TaskService {
         taskInvoker.undo();
     }
 
-  
-    // --- HÀM RESTORE TASK ---
     public Task restoreTask(Integer taskId) {
         Task task = taskRepository.findById(taskId).orElseThrow();
         String oldStatus = task.getStatus();
@@ -136,7 +162,6 @@ public class TaskService {
         return restoredTask;
     }
 
-    // --- CÁC HÀM HELPER (ID, PARSE, EXPORT) GIỮ NGUYÊN ---
     public Integer generateNextId() {
         Query query = new Query().with(Sort.by(Sort.Direction.DESC, "id")).limit(1);
         Task lastTask = mongoTemplate.findOne(query, Task.class);

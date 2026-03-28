@@ -43,6 +43,9 @@ const WorkspacePage = () => {
     const [hasShownWelcome, setHasShownWelcome] = useState(false);
     const [isDarkMode, setIsDarkMode] = useState(false);
 
+    // Cờ hiệu để xác định chế độ lọc: true = Smart Filter (BE), false = Quick Filter (FE)
+    const [isSmartFiltering, setIsSmartFiltering] = useState(false);
+
 
     // 1. Quản lý Theme (Sáng/Tối)
     useEffect(() => {
@@ -164,24 +167,29 @@ const WorkspacePage = () => {
         CATEGORY: (ts, catId) => ts.filter(t => t.status !== 'DONE' && String(t.categoryId) === String(catId))
     };
 
+    // 3. Logic hiển thị Task (đã tối ưu)
     const getDisplayTasks = () => {
         let result = [...tasks];
 
-        // Lọc theo Sidebar
-        if (activeFilter.startsWith('CAT_')) {
-            result = SidebarStrategies.CATEGORY(result, activeFilter.replace('CAT_', ''));
-        } else {
-            result = (SidebarStrategies[activeFilter] || SidebarStrategies.ALL)(result);
+        // Nếu đang ở chế độ lọc thông minh, bỏ qua hoàn toàn logic của Sidebar.
+        // Chỉ áp dụng tìm kiếm trên kết quả đã được server trả về.
+        if (isSmartFiltering) {
+            if (searchQuery) {
+                return result.filter(t => t.title.toLowerCase().includes(searchQuery.toLowerCase()));
+            }
+            return result;
         }
 
-        // Lọc theo Tìm kiếm
+        // Nếu ở chế độ lọc thường (mặc định), áp dụng logic của Sidebar.
+        const sidebarFilterStrategy = activeFilter.startsWith('CAT_')
+            ? (ts) => SidebarStrategies.CATEGORY(ts, activeFilter.replace('CAT_', ''))
+            : (SidebarStrategies[activeFilter] || SidebarStrategies.ALL);
+        result = sidebarFilterStrategy(result);
+
+        // Cuối cùng, luôn áp dụng bộ lọc tìm kiếm.
         if (searchQuery) {
-            result = result.filter(t => t.title.toLowerCase().includes(searchQuery.toLowerCase()));
+            return result.filter(t => t.title.toLowerCase().includes(searchQuery.toLowerCase()));
         }
-
-        // Lọc gộp từ FilterPanel
-        if (filters.status) result = result.filter(t => t.status === filters.status);
-        if (filters.priority) result = result.filter(t => t.priority === filters.priority);
 
         return result;
     };
@@ -211,7 +219,7 @@ const WorkspacePage = () => {
 
             if (response.ok) {
                 setTasks(prev => prev.filter(t => t.id !== taskId));
-                setSelectedTask(null); // Đóng panel chi tiết nếu đang mở
+                setSelectedTask(null); 
                 toast.success("Đã xóa công việc thành công!");
                 fetchCategories();
             } else {
@@ -288,8 +296,8 @@ const WorkspacePage = () => {
         }
     };
     const handleOpenEdit = (task) => {
-        setTaskToEdit(task); // Đặt task vào slot chờ sửa
-        setIsModalOpen(true); // Mở Modal lên
+        setTaskToEdit(task); 
+        setIsModalOpen(true); 
     };
     const handleMoveToNextStep = async (taskId) => {
         try {
@@ -363,6 +371,7 @@ const WorkspacePage = () => {
         await fetch("http://localhost:8080/api/logout", { method: "POST", credentials: "include" });
         navigate("/");
     };
+
     const displayTasks = getDisplayTasks();
 
     const categoriesWithColor = categories.map(cat => ({
@@ -372,6 +381,9 @@ const WorkspacePage = () => {
     }));
 
     const fetchTasks = async () => {
+        // Đánh dấu đây là chế độ lọc thường (lấy data gốc)
+        setIsSmartFiltering(false);
+
         try {
             const taskRes = await fetch("http://localhost:8080/api/tasks/me", { credentials: 'include', headers: { 'Cache-Control': 'no-cache' } });
             const completedRes = await fetch("http://localhost:8080/api/tasks/completed", { credentials: 'include', headers: { 'Cache-Control': 'no-cache' } });
@@ -387,6 +399,33 @@ const WorkspacePage = () => {
             console.error("Lỗi tải danh sách task:", error);
         }
     };
+
+    const fetchFilteredTasks = async (filterDto) => {
+        try {
+            const res = await fetch("http://localhost:8080/api/tasks/filter", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(filterDto),
+                credentials: 'include'
+            });
+            if (res.ok) {
+                const data = await res.json();
+
+                setTasks(data);
+                setRefreshDetail(prev => prev + 1);
+
+                setIsSmartFiltering(true);
+                setActiveFilter('CUSTOM');
+                toast.success("Đã áp dụng bộ lọc thông minh!");
+            } else {
+                toast.error("Lỗi khi áp dụng bộ lọc");
+            }
+        } catch (error) {
+            console.error("Lỗi lọc task:", error);
+            toast.error("Đã xảy ra lỗi kết nối.");
+        }
+    };
+
     const handleImport = async (selectedFile) => {
         const formData = new FormData();
         formData.append("file", selectedFile);
@@ -486,7 +525,13 @@ const WorkspacePage = () => {
                     setIsModalOpen(true);
                 }}
                 activeFilter={activeFilter}
-                onFilterChange={setActiveFilter}
+                onFilterChange={(newFilter) => {
+                    setActiveFilter(newFilter);
+                    // Nếu đang lọc thông minh, bấm vào Sidebar sẽ reset về lọc thường
+                    if (isSmartFiltering) {
+                        fetchTasks();
+                    }
+                }}
                 categories={categoriesWithColor}
                 onOpenCategoryModal={() => setIsCatModalOpen(true)}
                 onLogout={handleLogout}
@@ -529,8 +574,9 @@ const WorkspacePage = () => {
             <FilterPanel
                 isOpen={isFilterOpen}
                 onClose={() => setIsFilterOpen(false)}
-                filters={filters}
-                setFilters={setFilters}
+                categories={categoriesWithColor}
+                onApplyFilter={fetchFilteredTasks}
+                onResetFilter={fetchTasks}
             />
 
             <TaskDetailPanel

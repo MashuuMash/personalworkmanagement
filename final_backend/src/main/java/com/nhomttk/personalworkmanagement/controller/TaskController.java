@@ -22,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.nhomttk.personalworkmanagement.command.TaskInvoker;
+import com.nhomttk.personalworkmanagement.dto.TaskFilterDto;
 import com.nhomttk.personalworkmanagement.model.Task;
 import com.nhomttk.personalworkmanagement.model.TaskHistory;
 import com.nhomttk.personalworkmanagement.repository.TaskHistoryRepository;
@@ -108,6 +109,13 @@ public class TaskController {
         } else {
             return ResponseEntity.badRequest().body("Không còn thao tác nào để hoàn tác");
         }
+    }
+
+    // 9. Lọc công việc thông minh (Builder Pattern & Strategy Pattern)
+    @PostMapping("/filter")
+    public List<Task> filterTasks(@RequestBody TaskFilterDto filterDto, @CookieValue(value = "jwttoken") String token) {
+        String email = jwtUtil.getEmailFromToken(token);
+        return taskService.getSmartFilteredTasks(email, filterDto);
     }
 
     // --- Các endpoint bổ trợ dữ liệu ---
