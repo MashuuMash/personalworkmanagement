@@ -208,6 +208,7 @@ const WorkspacePage = () => {
         if (response.ok) {
             const newTask = await response.json();
             setTasks([...tasks, newTask]);
+            setAllTaskData(prev => [...prev, newTask]);
             setIsModalOpen(false);
             fetchCategories();
         }
@@ -222,6 +223,7 @@ const WorkspacePage = () => {
 
             if (response.ok) {
                 setTasks(prev => prev.filter(t => t.id !== taskId));
+                setAllTaskData(prev => prev.filter(t => t.id !== taskId));
                 setSelectedTask(null); 
                 toast.success("Đã xóa công việc thành công!");
                 fetchCategories();
@@ -285,6 +287,7 @@ const WorkspacePage = () => {
             if (response.ok) {
                 const updatedTask = await response.json();
                 setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t));
+                setAllTaskData(prev => prev.map(t => t.id === taskId ? updatedTask : t));
 
                 // QUAN TRỌNG: Cập nhật lại task đang xem và kích hoạt làm mới lịch sử
                 setSelectedTask(updatedTask);
@@ -311,6 +314,7 @@ const WorkspacePage = () => {
             if (response.ok) {
                 const updatedTask = await response.json();
                 setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t));
+                setAllTaskData(prev => prev.map(t => t.id === taskId ? updatedTask : t));
                 setSelectedTask(updatedTask);
             }
         } catch (error) {
@@ -354,6 +358,7 @@ const WorkspacePage = () => {
 
                 // Cập nhật UI
                 setTasks(prev => prev.filter(t => t.id !== taskId));
+                setAllTaskData(prev => prev.filter(t => t.id !== taskId));
 
                 // Mở Modal Edit ngay lập tức
                 handleOpenEdit(restoredTask);
@@ -396,6 +401,7 @@ const WorkspacePage = () => {
                 const completedData = await completedRes.json();
                 const allTasks = [...pendingData, ...completedData];
                 setTasks(allTasks);
+                setAllTaskData(allTasks);
                 setRefreshDetail(prev => prev + 1);
             }
         } catch (error) {
@@ -458,13 +464,13 @@ const WorkspacePage = () => {
     // (Đã xoá)
 
     useEffect(() => {
-        if (tasks.length > 0 && !hasShownWelcome) {
+        if (allTaskData.length > 0 && !hasShownWelcome) {
 
             const today = new Date();
             const nextWeek = new Date();
             nextWeek.setDate(today.getDate() + 7);
 
-            const importantCount = tasks.filter(t => {
+            const importantCount = allTaskData.filter(t => {
                 const d = new Date(t.deadline);
                 const isNearDeadline = d >= today && d <= nextWeek;
                 return t.status !== 'DONE' && (t.priority === 'HIGH' || isNearDeadline);
@@ -476,9 +482,9 @@ const WorkspacePage = () => {
                 setHasShownWelcome(true);
             }
         }
-    }, [tasks, hasShownWelcome])
+    }, [allTaskData, hasShownWelcome])
 
-    const importantCount = SidebarStrategies.IMPORTANT(tasks).length;
+    const importantCount = SidebarStrategies.IMPORTANT(allTaskData).length;
 
     // Cấu hình CTRL + z cho undo
     useEffect(() => {
@@ -508,7 +514,7 @@ const WorkspacePage = () => {
     }, []);
 
     const ViewStrategies = {
-        GRID: <GridView tasks={displayTasks} allTasks={tasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} onRestore={handleRestoreTask} />,
+        GRID: <GridView tasks={displayTasks} allTasks={allTaskData} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} onRestore={handleRestoreTask} />,
         LIST: <ListView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} refreshTrigger={refreshDetail} onRestore={handleRestoreTask} />,
         CALENDAR: <CalendarView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} />
     };
@@ -563,7 +569,7 @@ const WorkspacePage = () => {
                 />
 
                 <div className="flex-1 p-6 overflow-y-auto">
-                    <TaskProcessChart tasks={tasks} />
+                    <TaskProcessChart tasks={allTaskData} />
                     {ViewStrategies[viewMode]}
                 </div>
             </main>
