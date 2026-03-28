@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ChevronLeft, ChevronRight, Inbox, Calendar, Star, Plus, Settings, AlertCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Inbox, Calendar, Star, Plus, Settings, AlertCircle, Settings2 } from 'lucide-react';
 import SettingsPopover from "./SettingsPopover";
 
 const Sidebar = ({
@@ -7,6 +7,7 @@ const Sidebar = ({
     toggleSidebar,
     onOpenModal,
     onOpenCategoryModal,
+    onOpenManageCategoryModal,
     onFilterChange,
     activeFilter,
     categories = [],
@@ -97,14 +98,24 @@ const Sidebar = ({
                         <h2 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">
                             Danh mục
                         </h2>
-                        <Plus
-                            size={14}
-                            className="text-gray-400 cursor-pointer hover:text-blue-500 shrink-0 transition-colors"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onOpenCategoryModal();
-                            }}
-                        />
+                        <div className="flex gap-2">
+                            <Settings2
+                                size={14}
+                                className="text-gray-400 cursor-pointer hover:text-blue-500 shrink-0 transition-colors"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onOpenManageCategoryModal();
+                                }}
+                            />
+                            <Plus
+                                size={14}
+                                className="text-gray-400 cursor-pointer hover:text-blue-500 shrink-0 transition-colors"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onOpenCategoryModal();
+                                }}
+                            />
+                        </div>
                     </div>
 
                     <div className="space-y-1">

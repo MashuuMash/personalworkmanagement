@@ -27,9 +27,17 @@ public class CategoryService {
     }
 
     public Category updateCategory(String id, Category category) {
-        if (categoryRepository.existsById(id)) {
-            category.setId(id);
-            return categoryRepository.save(category);
+        // Lấy dữ liệu cũ từ Database để tránh ghi đè làm mất metadata như createdAt
+        Category existingCategory = categoryRepository.findById(id).orElse(null);
+        if (existingCategory != null) {
+            // Kiểm tra bảo mật: Không cho phép chỉnh sửa category của người khác
+            if (!existingCategory.getUserId().equals(category.getUserId())) {
+                throw new RuntimeException("Không có quyền chỉnh sửa");
+            }
+            // Cập nhật có chọn lọc các trường cho phép thay đổi
+            existingCategory.setName(category.getName());
+            existingCategory.setColor(category.getColor());
+            return categoryRepository.save(existingCategory);
         }
         return null;
     }

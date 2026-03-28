@@ -12,6 +12,7 @@ import FilterPanel from "../../components/modules/workspace/FilterPanel";
 import CategoryModal from "../../components/modules/workspace/CategoryModal";
 import WelcomeModal from "../../components/modules/workspace/WelcomeModal";
 import TaskProcessChart from "../../components/modules/task/TaskProcessChart";
+import ManageCategoriesModal from "../../components/modules/workspace/ManageCategoriesModal";
 
 const colorMap = {
     'blue': 'bg-blue-400',
@@ -28,6 +29,8 @@ const WorkspacePage = () => {
     const [viewMode, setViewMode] = useState('GRID');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isCatModalOpen, setIsCatModalOpen] = useState(false);
+    const [isManageCatModalOpen, setIsManageCatModalOpen] = useState(false);
+    const [catToEdit, setCatToEdit] = useState(null);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
     const [activeFilter, setActiveFilter] = useState('ALL');
@@ -533,7 +536,11 @@ const WorkspacePage = () => {
                     }
                 }}
                 categories={categoriesWithColor}
-                onOpenCategoryModal={() => setIsCatModalOpen(true)}
+                onOpenCategoryModal={() => {
+                    setCatToEdit(null);
+                    setIsCatModalOpen(true);
+                }}
+                onOpenManageCategoryModal={() => setIsManageCatModalOpen(true)}
                 onLogout={handleLogout}
                 theme={theme}
                 setTheme={setTheme}
@@ -592,6 +599,20 @@ const WorkspacePage = () => {
                 onAdd={(cat) => {
                     setCategories([...categories, cat]);
                     setIsCatModalOpen(false);
+                }}
+                editData={catToEdit}
+                onRefresh={fetchCategories}
+            />
+            
+            <ManageCategoriesModal
+                isOpen={isManageCatModalOpen}
+                onClose={() => setIsManageCatModalOpen(false)}
+                categories={categories}
+                onRefresh={fetchCategories}
+                onOpenEdit={(cat) => {
+                    setCatToEdit(cat);
+                    setIsCatModalOpen(true);
+                    setIsManageCatModalOpen(false);
                 }}
             />
         </div>

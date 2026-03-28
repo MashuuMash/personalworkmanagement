@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
-import { X, FolderPlus, Palette } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, FolderPlus, Edit3 } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 
-const CategoryModal = ({ isOpen, onClose, onAdd }) => {
+const CategoryModal = ({ isOpen, onClose, onAdd, editData = null, onRefresh }) => {
   const [name, setName] = useState('');
   const [color, setColor] = useState('bg-blue-400');
   const [loading, setLoading] = useState(false);
-
-  if (!isOpen) return null;
 
   const colorOptions = [
     { name: 'Blue', class: 'bg-blue-400', value: 'blue' },
@@ -16,14 +15,30 @@ const CategoryModal = ({ isOpen, onClose, onAdd }) => {
     { name: 'Red', class: 'bg-red-400', value: 'red' },
   ];
 
+  useEffect(() => {
+    if (editData && isOpen) {
+      setName(editData.name || '');
+      setColor(colorOptions.find(c => c.value === editData.color)?.class || 'bg-blue-400');
+    } else if (!editData && isOpen) {
+      setName('');
+      setColor('bg-blue-400');
+    }
+  }, [editData, isOpen]);
+
+  // Di chuyển return sớm xuống dưới các hooks để fix lỗi vi phạm Rules of Hooks
+  if (!isOpen) return null;
+
   const handleSubmit = async () => {
     if (!name.trim()) return;
     
     setLoading(true);
     try {
       const selectedColor = colorOptions.find(c => c.class === color)?.value || 'blue';
-      const response = await fetch('http://localhost:8080/api/categories', {
-        method: 'POST',
+      const url = editData ? `http://localhost:8080/api/categories/${editData.id}` : 'http://localhost:8080/api/categories';
+      const method = editData ? 'PUT' : 'POST';
+      
+      const response = await fetch(url, {
+        method,
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ 
@@ -34,28 +49,34 @@ const CategoryModal = ({ isOpen, onClose, onAdd }) => {
       
       if (response.ok) {
         const newCategory = await response.json();
-        onAdd(newCategory);
-        setName('');
-        setColor('bg-blue-400');
+        if (onRefresh) {
+            onRefresh();
+        } else if (onAdd && !editData) {
+            onAdd(newCategory);
+        }
+        toast.success(editData ? 'Cập nhật danh mục thành công' : 'Tạo danh mục thành công');
         onClose();
       } else {
-        alert('Lỗi tạo danh mục');
+        toast.error('Lỗi khi lưu danh mục');
       }
     } catch (error) {
       console.error('Lỗi:', error);
-      alert('Lỗi kết nối');
+      toast.error('Lỗi kết nối');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-10000 pointer-events-none">
+    <div className="fixed inset-0 flex items-center justify-center z-[99999] pointer-events-none">
       <div className="bg-white rounded-3xl p-6 w-100 shadow-2xl border border-gray-100 pointer-events-auto animate-in zoom-in-95 duration-200">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-lg font-black text-gray-800 flex items-center gap-2">
-            <FolderPlus size={20} className="text-blue-600" />
-            Thêm Danh Mục
+            {editData ? (
+              <><Edit3 size={20} className="text-blue-600" /> Cập Nhật Danh Mục</>
+            ) : (
+              <><FolderPlus size={20} className="text-blue-600" /> Thêm Danh Mục</>
+            )}
           </h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X size={20} /></button>
         </div>
@@ -95,7 +116,7 @@ const CategoryModal = ({ isOpen, onClose, onAdd }) => {
             disabled={loading || !name.trim()}
             className="flex-2 py-3 bg-blue-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-100 active:scale-95 transition-all disabled:opacity-60"
           >
-            {loading ? 'Đang tạo...' : 'Tạo Danh Mục'}
+            {loading ? 'Đang xử lý...' : (editData ? 'Cập Nhật' : 'Tạo Danh Mục')}
           </button>
         </div>
       </div>
