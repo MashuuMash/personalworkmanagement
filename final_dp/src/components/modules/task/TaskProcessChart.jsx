@@ -20,10 +20,10 @@ const TaskProcessChart = ({ tasks }) => {
             <div className="grid grid-cols-3 gap-8">
                 <div>
                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Completed</p>
-                    <h4 className="text-2xl font-black text-blue-600">{completedCount}</h4>
+                    <h4 className="text-2xl font-black text-green-500">{completedCount}</h4>
                     <div className="w-full h-1.5 bg-gray-50 rounded-full mt-2 overflow-hidden">
                         <div 
-                            className="h-full bg-blue-600 transition-all duration-500" 
+                            className="h-full bg-green-500 transition-all duration-500" 
                             style={{ width: `${(completedCount / total) * 100}%` }}
                         ></div>
                     </div>
@@ -31,10 +31,10 @@ const TaskProcessChart = ({ tasks }) => {
 
                 <div>
                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Doing</p>
-                    <h4 className="text-2xl font-black text-gray-800">{pendingCount}</h4>
+                    <h4 className="text-2xl font-black text-blue-600">{pendingCount}</h4>
                     <div className="w-full h-1.5 bg-gray-50 rounded-full mt-2 overflow-hidden">
                         <div 
-                            className="h-full bg-gray-800 transition-all duration-500" 
+                            className="h-full bg-blue-600 transition-all duration-500" 
                             style={{ width: `${(pendingCount / total) * 100}%` }}
                         ></div>
                     </div>

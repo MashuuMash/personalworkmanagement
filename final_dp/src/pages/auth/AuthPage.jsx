@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AuthContainer from '../../components/modules/auth/AuthContainer'
-import ThemeToggleButton from '../../components/modules/auth/ThemeToggleButton'
 import AlertContainer from '../../components/modules/auth/AlertContainer'
 
 const alertConfig = {
@@ -55,7 +54,6 @@ export default function AuthPage() {
   }, [navigate]);
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900 py-10 transition-colors duration-300 p-4">
-      <ThemeToggleButton theme={theme} setTheme={setTheme} />
       <AlertContainer config={alertConfig} alerts={alerts} onClose={removeAlert} />
       <AuthContainer
         setMessage={setMessage}

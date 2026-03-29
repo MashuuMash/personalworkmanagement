@@ -1,9 +1,3 @@
-Vào compass tạo DB PersonalWorkManagement với collection users 
-Chạy toàn bộ script bên dưới 
-===========================================
-
-
-
 // ===============================
 // PERSONAL WORK MANAGEMENT DB INIT
 // Run inside MongoDB Compass mongosh
@@ -11,296 +5,1505 @@ Chạy toàn bộ script bên dưới
 
 // Clear existing data
 db.users.deleteMany({})
-db.user_settings.deleteMany({})
 db.categories.deleteMany({})
-db.tags.deleteMany({})
 db.tasks.deleteMany({})
-db.task_tags.deleteMany({})
 db.task_history.deleteMany({})
-db.statistics.deleteMany({})
 db.configs.deleteMany({})
-
 
 // ===============================
 // USERS
 // ===============================
-
 db.users.insertMany([
-{
-  _id: 1,
-  username: "alice",
-  email: "alice@example.com",
-  password_hash: "hashed_password_1",
-  avatar: "avatar1.png",
-  created_at: new Date("2026-01-10"),
-  last_login: new Date("2026-03-01"),
-  status: "ACTIVE"
-},
-{
-  _id: 2,
-  username: "bob",
-  email: "bob@example.com",
-  password_hash: "hashed_password_2",
-  avatar: null,
-  created_at: new Date("2026-02-01"),
-  last_login: null,
-  status: "ACTIVE"
-}
+  {
+    "_id": ObjectId("69c8dfe0adcfa5efa0f779e8"),
+    "fullName": "Alice Kingsleigh",
+    "email": "alice@example.com",
+    "hashedPassword": "$2a$10$TNC12oDGRSjcur3YYmzDaezC1zQKiZXB4jTOg8pJUfRv79LTltXWm",
+    "_class": "com.nhomttk.personalworkmanagement.model.User"
+  },
+  {
+    "_id": ObjectId("69c8e041adcfa5efa0f779ea"),
+    "fullName": "Bob Slavic",
+    "email": "bob@example.com",
+    "hashedPassword": "$2a$10$M.SI4HacHzyNeVhFBEvHSucOzbU0GlDiuerN6gCU7xzlr0FM2PICW",
+    "_class": "com.nhomttk.personalworkmanagement.model.User"
+  }
 ])
-
-
-// ===============================
-// USER SETTINGS
-// ===============================
-
-db.user_settings.insertMany([
-{
-  user_id: 1,
-  default_sort: "DEADLINE",
-  default_view: "LIST",
-  reminder_minutes: 30,
-  theme: "LIGHT",
-  language: "vi"
-},
-{
-  user_id: 2,
-  default_sort: "PRIORITY",
-  default_view: "CALENDAR",
-  reminder_minutes: 60,
-  theme: "DARK",
-  language: "en"
-}
-])
-
 
 // ===============================
 // CATEGORIES
 // ===============================
-
 db.categories.insertMany([
-{
-  _id: 1,
-  user_id: 1,
-  name: "Work",
-  color: "blue",
-  created_at: new Date()
-},
-{
-  _id: 2,
-  user_id: 1,
-  name: "Study",
-  color: "green",
-  created_at: new Date()
-},
-{
-  _id: 3,
-  user_id: 2,
-  name: "Personal",
-  color: "purple",
-  created_at: new Date()
-}
+  {
+    "_id": ObjectId("69c8e15eadcfa5efa0f779ed"),
+    "user_id": "alice@example.com",
+    "name": "Nấu ăn",
+    "color": "yellow",
+    "created_at": ISODate("2026-03-29T08:22:54.216Z"),
+    "_class": "com.nhomttk.personalworkmanagement.model.Category"
+  },
+  {
+    "_id": ObjectId("69c8e174adcfa5efa0f779ee"),
+    "user_id": "alice@example.com",
+    "name": "Làm đẹp",
+    "color": "purple",
+    "created_at": ISODate("2026-03-29T08:23:16.077Z"),
+    "_class": "com.nhomttk.personalworkmanagement.model.Category"
+  },
+  {
+    "_id": ObjectId("69c8e18aadcfa5efa0f779ef"),
+    "user_id": "alice@example.com",
+    "name": "Gặp mặt",
+    "color": "green",
+    "created_at": ISODate("2026-03-29T08:23:38.272Z"),
+    "_class": "com.nhomttk.personalworkmanagement.model.Category"
+  },
+  {
+    "_id": ObjectId("69c8ec55adcfa5efa0f77a2f"),
+    "user_id": "bob@example.com",
+    "name": "Học tập",
+    "color": "blue",
+    "created_at": ISODate("2026-03-29T09:09:41.964Z"),
+    "_class": "com.nhomttk.personalworkmanagement.model.Category"
+  }
 ])
 
-
 // ===============================
-// TAGS
+// TASKS
 // ===============================
-
-db.tags.insertMany([
-{
-  _id: 1,
-  user_id: 1,
-  name: "Important",
-  created_at: new Date()
-},
-{
-  _id: 2,
-  user_id: 1,
-  name: "Urgent",
-  created_at: new Date()
-},
-{
-  _id: 3,
-  user_id: 2,
-  name: "Weekend",
-  created_at: new Date()
-}
-])
-
-
-// ===============================
-// TASKS (with SUBTASK support)
-// ===============================
-
 db.tasks.insertMany([
-
-{
-  _id: 1,
-  user_id: 1,
-  category_id: 1,
-  parent_task_id: null,
-  title: "Finish project report",
-  description: "Complete final documentation",
-  deadline: new Date("2026-04-10"),
-  priority: "HIGH",
-  status: "IN_PROGRESS",
-  created_at: new Date(),
-  updated_at: new Date(),
-  completed_at: null
-},
-
-{
-  _id: 2,
-  user_id: 1,
-  category_id: 2,
-  parent_task_id: null,
-  title: "Study Design Patterns",
-  description: "Prepare for exam",
-  deadline: new Date("2026-04-05"),
-  priority: "MEDIUM",
-  status: "TODO",
-  created_at: new Date(),
-  updated_at: new Date(),
-  completed_at: null
-},
-
-{
-  _id: 3,
-  user_id: 2,
-  category_id: 3,
-  parent_task_id: null,
-  title: "Buy groceries",
-  description: "Milk, bread, eggs",
-  deadline: new Date("2026-04-02"),
-  priority: "LOW",
-  status: "TODO",
-  created_at: new Date(),
-  updated_at: new Date(),
-  completed_at: null
-},
-
-// Subtasks
-
-{
-  _id: 4,
-  user_id: 1,
-  category_id: 1,
-  parent_task_id: 1,
-  title: "Collect references",
-  description: "Find research sources",
-  deadline: new Date("2026-04-03"),
-  priority: "MEDIUM",
-  status: "TODO",
-  created_at: new Date(),
-  updated_at: new Date(),
-  completed_at: null
-},
-
-{
-  _id: 5,
-  user_id: 1,
-  category_id: 1,
-  parent_task_id: 1,
-  title: "Write introduction",
-  description: "Draft introduction",
-  deadline: new Date("2026-04-05"),
-  priority: "HIGH",
-  status: "TODO",
-  created_at: new Date(),
-  updated_at: new Date(),
-  completed_at: null
-},
-
-{
-  _id: 6,
-  user_id: 1,
-  category_id: 1,
-  parent_task_id: 1,
-  title: "Format document",
-  description: "Apply formatting",
-  deadline: new Date("2026-04-09"),
-  priority: "LOW",
-  status: "TODO",
-  created_at: new Date(),
-  updated_at: new Date(),
-  completed_at: null
-}
-
+  {
+    "_id": 1,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e15eadcfa5efa0f779ed",
+    "title": "Mua nguyên liệu",
+    "description": "Ra chợ mua đồ ăn về để dành cho tuần sau",
+    "deadline": ISODate("2026-04-07T00:00:00.000Z"),
+    "priority": "MEDIUM",
+    "status": "IN_PROGRESS",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 2,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e15eadcfa5efa0f779ed",
+    "parent_task_id": 1,
+    "title": "5kg thịt ba chỉ",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 3,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e15eadcfa5efa0f779ed",
+    "parent_task_id": 1,
+    "title": "2 can dầu ăn lớn",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 4,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e15eadcfa5efa0f779ed",
+    "parent_task_id": 1,
+    "title": "5kg ức gà",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 5,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e15eadcfa5efa0f779ed",
+    "parent_task_id": 1,
+    "title": "1 gói muối 500gr",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 6,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e15eadcfa5efa0f779ed",
+    "parent_task_id": 1,
+    "title": "Cà rốt và cà chua tươi",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 7,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e15eadcfa5efa0f779ed",
+    "parent_task_id": 1,
+    "title": "Gói sốt cà ri",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 8,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e15eadcfa5efa0f779ed",
+    "title": "Bố mẹ ghé thăm",
+    "description": "Nấu vài món ngon tiếp đãi bố mẹ / nguyên liệu đã có sẵn trong tủ lạnh",
+    "deadline": ISODate("2026-04-15T00:00:00.000Z"),
+    "priority": "LOW",
+    "status": "IN_PROGRESS",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 9,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e15eadcfa5efa0f779ed",
+    "parent_task_id": 8,
+    "title": "Thịt kho tàu",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 10,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e15eadcfa5efa0f779ed",
+    "parent_task_id": 8,
+    "title": "Cá chiên giòn",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 11,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e15eadcfa5efa0f779ed",
+    "parent_task_id": 8,
+    "title": "Canh rau đay cua",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 12,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "title": "Mua đồ dưỡng da",
+    "description": "Sửa rửa mặt, nước tẩy trang và bông tẩy trang sắp hết cần mua thay",
+    "deadline": ISODate("2026-03-29T00:00:00.000Z"),
+    "priority": "HIGH",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 13,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "parent_task_id": 12,
+    "title": "Sửa rửa mặt Nivada",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 14,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "parent_task_id": 12,
+    "title": "Bỏng tẩy trang Tự nhiên",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 15,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "parent_task_id": 12,
+    "title": "Nước tẩy trang Osaka",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 16,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "title": "Sale cuối tuần",
+    "description": "Lotte mart có sale giảm giá son môi cuối tuần này",
+    "deadline": ISODate("2026-04-04T00:00:00.000Z"),
+    "priority": "MEDIUM",
+    "status": "IN_PROGRESS",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 17,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "parent_task_id": 16,
+    "title": "Mua son môi",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 18,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "parent_task_id": 16,
+    "title": "Mua Phấn đánh má",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 19,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "parent_task_id": 16,
+    "title": "Mua mascara",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 20,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "title": "Săn sale Shopee",
+    "description": "Mỹ phẩn trên shopee sale tối nay",
+    "deadline": ISODate("2026-03-29T00:00:00.000Z"),
+    "priority": "HIGH",
+    "status": "IN_PROGRESS",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 21,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "parent_task_id": 20,
+    "title": "Váy ngủ LV",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 22,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "parent_task_id": 20,
+    "title": "Túi thời trang",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 23,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e174adcfa5efa0f779ee",
+    "parent_task_id": 20,
+    "title": "Bộ phấn mắt 5 màu",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 24,
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "category_id": "69c8e18aadcfa5efa0f779ef",
+    "title": "Gặp đối tác làm việc",
+    "description": "Gặp đối tác để xin kí hợp đồng",
+    "deadline": ISODate("2026-04-05T00:00:00.000Z"),
+    "priority": "HIGH",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 25,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "category_id": "69c8ec55adcfa5efa0f77a2f",
+    "title": "Hoàn thiện UI cho Đăng nhập \\ Đăng Ký",
+    "description": "hoàn thiện UI sớm nhất có thể",
+    "deadline": ISODate("2026-03-30T00:00:00.000Z"),
+    "priority": "HIGH",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 26,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "parent_task_id": 25,
+    "title": "Component Social",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 27,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "parent_task_id": 25,
+    "title": "Component button",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 28,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "parent_task_id": 25,
+    "title": "Sign up Form",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 29,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "parent_task_id": 25,
+    "title": "Login Form",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 30,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "parent_task_id": 25,
+    "title": "Routing",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 31,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "parent_task_id": 25,
+    "title": "Complete CSS",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 32,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "category_id": "69c8ec55adcfa5efa0f77a2f",
+    "title": "Hoàn thiện trang Landing",
+    "description": "Làm xong landing để triển khai trang chính",
+    "deadline": ISODate("2026-04-01T00:00:00.000Z"),
+    "priority": "MEDIUM",
+    "status": "IN_PROGRESS",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 33,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "parent_task_id": 32,
+    "title": "Design landing first look",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 34,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "parent_task_id": 32,
+    "title": "Reuse component button",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 35,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "parent_task_id": 32,
+    "title": "Add content",
+    "priority": "MEDIUM",
+    "status": "DONE",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 36,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "parent_task_id": 32,
+    "title": "Add CSS",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 37,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "parent_task_id": 32,
+    "title": "Routing",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 38,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "category_id": "69c8ec55adcfa5efa0f77a2f",
+    "title": "Hoàn thiện trang Workspace",
+    "description": "Trang chính của đồ án",
+    "deadline": ISODate("2026-04-10T00:00:00.000Z"),
+    "priority": "LOW",
+    "status": "IN_PROGRESS",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 39,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "category_id": "69c8ec55adcfa5efa0f77a2f",
+    "parent_task_id": 38,
+    "title": "Tìm hiểu về các Pattern sẽ áp dụng",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 40,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "category_id": "69c8ec55adcfa5efa0f77a2f",
+    "parent_task_id": 38,
+    "title": "Design Workspace first look",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 41,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "category_id": "69c8ec55adcfa5efa0f77a2f",
+    "parent_task_id": 38,
+    "title": "Create components",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 42,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "category_id": "69c8ec55adcfa5efa0f77a2f",
+    "parent_task_id": 38,
+    "title": "Create hooks",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 43,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "category_id": "69c8ec55adcfa5efa0f77a2f",
+    "parent_task_id": 38,
+    "title": "Create main page structure",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  },
+  {
+    "_id": 44,
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "category_id": "69c8ec55adcfa5efa0f77a2f",
+    "parent_task_id": 38,
+    "title": "Apply views",
+    "priority": "MEDIUM",
+    "status": "TODO",
+    "_class": "SimpleTask"
+  }
 ])
 
-
 // ===============================
-// TASK TAG RELATION
+// TASK_HISTORY
 // ===============================
-
-db.task_tags.insertMany([
-{ task_id: 1, tag_id: 1 },
-{ task_id: 1, tag_id: 2 },
-{ task_id: 2, tag_id: 1 },
-{ task_id: 3, tag_id: 3 }
-])
-
-
-// ===============================
-// TASK HISTORY
-// ===============================
-
 db.task_history.insertMany([
-{
-  _id: 1,
-  task_id: 1,
-  action: "CREATE",
-  old_status: null,
-  new_status: "TODO",
-  changed_at: new Date("2026-03-01")
-},
-{
-  _id: 2,
-  task_id: 1,
-  action: "STATUS_CHANGE",
-  old_status: "TODO",
-  new_status: "IN_PROGRESS",
-  changed_at: new Date("2026-03-10")
-}
+  {
+    "_id": ObjectId("69c8e1c6adcfa5efa0f779f0"),
+    "task_id": 1,
+    "action": "CREATE_TASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:24:38.980Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e1d9adcfa5efa0f779f1"),
+    "task_id": 1,
+    "action": "UPDATE_TASK",
+    "old_status": "TODO",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:24:57.785Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e1f9adcfa5efa0f779f2"),
+    "task_id": 1,
+    "action": "UPDATE_STATUS",
+    "old_status": "TODO",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:25:29.922Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e1f9adcfa5efa0f779f3"),
+    "task_id": 1,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:25:29.924Z"),
+    "description": "5kg thịt ba chỉ",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e207adcfa5efa0f779f4"),
+    "task_id": 1,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:25:43.941Z"),
+    "description": "2 can dầu ăn lớn",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e21aadcfa5efa0f779f5"),
+    "task_id": 1,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:26:02.196Z"),
+    "description": "5kg ức gà",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e23eadcfa5efa0f779f6"),
+    "task_id": 1,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:26:38.380Z"),
+    "description": "1 gói muối 500gr",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e260adcfa5efa0f779f7"),
+    "task_id": 1,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:27:12.527Z"),
+    "description": "Cà rốt và cà chua tươi",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e26badcfa5efa0f779f8"),
+    "task_id": 1,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:27:23.979Z"),
+    "description": "Gói sốt cà ri",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e30dadcfa5efa0f779f9"),
+    "task_id": 8,
+    "action": "CREATE_TASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:30:05.797Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e35badcfa5efa0f779fa"),
+    "task_id": 8,
+    "action": "UPDATE_STATUS",
+    "old_status": "TODO",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:31:23.470Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e35badcfa5efa0f779fb"),
+    "task_id": 8,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:31:23.471Z"),
+    "description": "Thịt kho tàu",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e362adcfa5efa0f779fc"),
+    "task_id": 8,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:31:30.802Z"),
+    "description": "Cá chiên giòn",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e370adcfa5efa0f779fd"),
+    "task_id": 8,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:31:44.996Z"),
+    "description": "Canh rau đay cua",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e388adcfa5efa0f779fe"),
+    "task_id": 8,
+    "action": "UPDATE_STATUS",
+    "old_status": "IN_PROGRESS",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T08:32:08.409Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e38cadcfa5efa0f779ff"),
+    "task_id": 8,
+    "action": "UPDATE_STATUS",
+    "old_status": "DONE",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:32:12.751Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e38fadcfa5efa0f77a00"),
+    "task_id": 8,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:32:15.606Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e3cdadcfa5efa0f77a01"),
+    "task_id": 8,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:33:17.318Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e3dbadcfa5efa0f77a02"),
+    "task_id": 8,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:33:31.487Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e3e3adcfa5efa0f77a03"),
+    "task_id": 1,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:33:39.217Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e3e7adcfa5efa0f77a04"),
+    "task_id": 8,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:33:43.463Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e417adcfa5efa0f77a05"),
+    "task_id": 12,
+    "action": "CREATE_TASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:34:31.291Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e441adcfa5efa0f77a06"),
+    "task_id": 12,
+    "action": "UPDATE_TASK",
+    "old_status": "TODO",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:35:13.693Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e447adcfa5efa0f77a07"),
+    "task_id": 12,
+    "action": "UPDATE_STATUS",
+    "old_status": "TODO",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:35:19.781Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e447adcfa5efa0f77a08"),
+    "task_id": 12,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:35:19.782Z"),
+    "description": "Sửa rửa mặt Nivada",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e45cadcfa5efa0f77a09"),
+    "task_id": 12,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:35:40.123Z"),
+    "description": "Bỏng tẩy trang Tự nhiên",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e464adcfa5efa0f77a0a"),
+    "task_id": 12,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:35:48.758Z"),
+    "description": "Nước tẩy trang Osaka",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e465adcfa5efa0f77a0b"),
+    "task_id": 12,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T08:35:49.515Z"),
+    "description": "Sửa rửa mặt Nivada",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e465adcfa5efa0f77a0c"),
+    "task_id": 12,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T08:35:49.993Z"),
+    "description": "Bỏng tẩy trang Tự nhiên",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e466adcfa5efa0f77a0d"),
+    "task_id": 12,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T08:35:50.498Z"),
+    "description": "Nước tẩy trang Osaka",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e466adcfa5efa0f77a0e"),
+    "task_id": 12,
+    "action": "UPDATE_STATUS",
+    "old_status": "IN_PROGRESS",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T08:35:50.505Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e467adcfa5efa0f77a0f"),
+    "task_id": 12,
+    "action": "UPDATE_TASK",
+    "old_status": "DONE",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T08:35:51.607Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e49aadcfa5efa0f77a10"),
+    "task_id": 16,
+    "action": "CREATE_TASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:36:42.801Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e4afadcfa5efa0f77a11"),
+    "task_id": 16,
+    "action": "UPDATE_STATUS",
+    "old_status": "TODO",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:37:03.115Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e4afadcfa5efa0f77a12"),
+    "task_id": 16,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:37:03.116Z"),
+    "description": "Mua son môi",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e4b9adcfa5efa0f77a13"),
+    "task_id": 16,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:37:13.338Z"),
+    "description": "Mua Phấn đánh má",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e4bfadcfa5efa0f77a14"),
+    "task_id": 16,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:37:19.616Z"),
+    "description": "Mua mascara",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e50badcfa5efa0f77a15"),
+    "task_id": 20,
+    "action": "CREATE_TASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:38:35.165Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e51eadcfa5efa0f77a16"),
+    "task_id": 20,
+    "action": "UPDATE_STATUS",
+    "old_status": "TODO",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:38:54.134Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e51eadcfa5efa0f77a17"),
+    "task_id": 20,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:38:54.137Z"),
+    "description": "Váy ngủ LV",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e52aadcfa5efa0f77a18"),
+    "task_id": 20,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:39:06.379Z"),
+    "description": "Túi thời trang",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e548adcfa5efa0f77a19"),
+    "task_id": 20,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:39:36.261Z"),
+    "description": "Bộ phấn mắt 5 màu",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e54cadcfa5efa0f77a1a"),
+    "task_id": 20,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T08:39:40.296Z"),
+    "description": "Bộ phấn mắt 5 màu",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e550adcfa5efa0f77a1b"),
+    "task_id": 20,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T08:39:44.725Z"),
+    "description": "Túi thời trang",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e586adcfa5efa0f77a1c"),
+    "task_id": 20,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T08:40:38.046Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8e5cdadcfa5efa0f77a1d"),
+    "task_id": 24,
+    "action": "CREATE_TASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T08:41:49.387Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eaa8adcfa5efa0f77a1e"),
+    "task_id": 25,
+    "action": "CREATE_TASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:02:32.390Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eac4adcfa5efa0f77a1f"),
+    "task_id": 25,
+    "action": "UPDATE_STATUS",
+    "old_status": "TODO",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:03:00.888Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eac4adcfa5efa0f77a20"),
+    "task_id": 25,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:03:00.889Z"),
+    "description": "Component Social",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eaceadcfa5efa0f77a21"),
+    "task_id": 25,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:03:10.992Z"),
+    "description": "Component button",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eadaadcfa5efa0f77a22"),
+    "task_id": 25,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:03:22.894Z"),
+    "description": "Sign up Form",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eae5adcfa5efa0f77a23"),
+    "task_id": 25,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:03:33.304Z"),
+    "description": "Login Form",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eaf6adcfa5efa0f77a24"),
+    "task_id": 25,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:03:50.047Z"),
+    "description": "Routing",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eafcadcfa5efa0f77a25"),
+    "task_id": 25,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:03:56.649Z"),
+    "description": "Complete CSS",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eaffadcfa5efa0f77a26"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:03:59.135Z"),
+    "description": "Component Social",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eaffadcfa5efa0f77a27"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:03:59.581Z"),
+    "description": "Component button",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eb00adcfa5efa0f77a28"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:04:00.199Z"),
+    "description": "Sign up Form",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eb00adcfa5efa0f77a29"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:04:00.945Z"),
+    "description": "Login Form",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eb01adcfa5efa0f77a2a"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:04:01.333Z"),
+    "description": "Routing",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eb01adcfa5efa0f77a2b"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:04:01.749Z"),
+    "description": "Complete CSS",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eb01adcfa5efa0f77a2c"),
+    "task_id": 25,
+    "action": "UPDATE_STATUS",
+    "old_status": "IN_PROGRESS",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:04:01.756Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eb03adcfa5efa0f77a2d"),
+    "task_id": 25,
+    "action": "UPDATE_TASK",
+    "old_status": "DONE",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:04:03.396Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec4aadcfa5efa0f77a2e"),
+    "task_id": 32,
+    "action": "CREATE_TASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:09:30.896Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec64adcfa5efa0f77a30"),
+    "task_id": 25,
+    "action": "UPDATE_STATUS",
+    "old_status": "DONE",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:09:56.026Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec64adcfa5efa0f77a31"),
+    "task_id": 25,
+    "action": "SUBTASK_UPDATE",
+    "old_status": "DONE",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:09:56.030Z"),
+    "description": "Component Social",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec64adcfa5efa0f77a32"),
+    "task_id": 25,
+    "action": "SUBTASK_UPDATE",
+    "old_status": "DONE",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:09:56.031Z"),
+    "description": "Component button",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec64adcfa5efa0f77a33"),
+    "task_id": 25,
+    "action": "SUBTASK_UPDATE",
+    "old_status": "DONE",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:09:56.031Z"),
+    "description": "Sign up Form",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec64adcfa5efa0f77a34"),
+    "task_id": 25,
+    "action": "SUBTASK_UPDATE",
+    "old_status": "DONE",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:09:56.032Z"),
+    "description": "Login Form",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec64adcfa5efa0f77a35"),
+    "task_id": 25,
+    "action": "SUBTASK_UPDATE",
+    "old_status": "DONE",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:09:56.033Z"),
+    "description": "Routing",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec64adcfa5efa0f77a36"),
+    "task_id": 25,
+    "action": "SUBTASK_UPDATE",
+    "old_status": "DONE",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:09:56.033Z"),
+    "description": "Complete CSS",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec68adcfa5efa0f77a37"),
+    "task_id": 25,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:10:00.294Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec7badcfa5efa0f77a38"),
+    "task_id": 25,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:10:19.784Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec80adcfa5efa0f77a39"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "IN_PROGRESS",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:10:24.390Z"),
+    "description": "Component Social",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec80adcfa5efa0f77a3a"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "IN_PROGRESS",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:10:24.824Z"),
+    "description": "Component button",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec81adcfa5efa0f77a3b"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "IN_PROGRESS",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:10:25.359Z"),
+    "description": "Sign up Form",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec81adcfa5efa0f77a3c"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "IN_PROGRESS",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:10:25.748Z"),
+    "description": "Login Form",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec82adcfa5efa0f77a3d"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "IN_PROGRESS",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:10:26.136Z"),
+    "description": "Routing",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec83adcfa5efa0f77a3e"),
+    "task_id": 25,
+    "action": "SUBTASK_DONE",
+    "old_status": "IN_PROGRESS",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:10:27.175Z"),
+    "description": "Complete CSS",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ec83adcfa5efa0f77a3f"),
+    "task_id": 25,
+    "action": "UPDATE_STATUS",
+    "old_status": "IN_PROGRESS",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:10:27.181Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eca6adcfa5efa0f77a40"),
+    "task_id": 32,
+    "action": "UPDATE_STATUS",
+    "old_status": "TODO",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:11:02.060Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8eca6adcfa5efa0f77a41"),
+    "task_id": 32,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:11:02.062Z"),
+    "description": "Design landing first look",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ecb4adcfa5efa0f77a42"),
+    "task_id": 32,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:11:16.751Z"),
+    "description": "Reuse component button",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ecc7adcfa5efa0f77a43"),
+    "task_id": 32,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:11:35.368Z"),
+    "description": "Add content",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ecf4adcfa5efa0f77a44"),
+    "task_id": 32,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:12:20.182Z"),
+    "description": "Add CSS",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ecf7adcfa5efa0f77a45"),
+    "task_id": 32,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:12:23.912Z"),
+    "description": "Routing",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ecfbadcfa5efa0f77a46"),
+    "task_id": 32,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:12:27.787Z"),
+    "description": "Design landing first look",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ecfcadcfa5efa0f77a47"),
+    "task_id": 32,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:12:28.853Z"),
+    "description": "Reuse component button",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ed00adcfa5efa0f77a48"),
+    "task_id": 32,
+    "action": "SUBTASK_DONE",
+    "old_status": "TODO",
+    "new_status": "DONE",
+    "changed_at": ISODate("2026-03-29T09:12:32.990Z"),
+    "description": "Add content",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ed06adcfa5efa0f77a49"),
+    "task_id": 32,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:12:38.942Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ed33adcfa5efa0f77a4a"),
+    "task_id": 38,
+    "action": "CREATE_TASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:13:23.819Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ed44adcfa5efa0f77a4b"),
+    "task_id": 38,
+    "action": "UPDATE_STATUS",
+    "old_status": "TODO",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-03-29T09:13:40.621Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ed44adcfa5efa0f77a4c"),
+    "task_id": 38,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:13:40.623Z"),
+    "description": "Tìm hiểu về các Pattern sẽ áp dụng",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ed57adcfa5efa0f77a4d"),
+    "task_id": 38,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:13:59.157Z"),
+    "description": "Design Workspace first look",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ed60adcfa5efa0f77a4e"),
+    "task_id": 38,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:14:08.862Z"),
+    "description": "Create components",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ed65adcfa5efa0f77a4f"),
+    "task_id": 38,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:14:13.029Z"),
+    "description": "Create hooks",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ed75adcfa5efa0f77a50"),
+    "task_id": 38,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:14:29.836Z"),
+    "description": "Create main page structure",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69c8ed7fadcfa5efa0f77a51"),
+    "task_id": 38,
+    "action": "ADD_SUBTASK",
+    "old_status": "",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-03-29T09:14:39.082Z"),
+    "description": "Apply views",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  }
 ])
 
-
 // ===============================
-// STATISTICS
+// CONFIGS
 // ===============================
-
-db.statistics.insertMany([
-{
-  user_id: 1,
-  total_tasks: 5,
-  completed_tasks: 0,
-  in_progress_tasks: 1,
-  overdue_tasks: 0,
-  last_updated: new Date()
-},
-{
-  user_id: 2,
-  total_tasks: 1,
-  completed_tasks: 0,
-  in_progress_tasks: 0,
-  overdue_tasks: 0,
-  last_updated: new Date()
-}
-])
-
-// ===============================
-// USER CONFIGS
-// ===============================
-
 db.configs.insertMany([
-{
-  user_id: "1",
-  theme: "LIGHT"
-},
-{
-  user_id: "2",
-  theme: "DARK"
-}
+  {
+    "_id": ObjectId("69c8e0c5adcfa5efa0f779ec"),
+    "user_id": "69c8dfe0adcfa5efa0f779e8",
+    "theme": "LIGHT",
+    "_class": "com.nhomttk.personalworkmanagement.model.UserConfig"
+  },
+  {
+    "_id": ObjectId("69c8eec8adcfa5efa0f77a52"),
+    "user_id": "69c8e041adcfa5efa0f779ea",
+    "theme": "DARK",
+    "_class": "com.nhomttk.personalworkmanagement.model.UserConfig"
+  }
 ])
 
 // ===============================
@@ -313,8 +1516,7 @@ db.tasks.createIndex({ deadline: 1 })
 db.tasks.createIndex({ status: 1 })
 
 db.categories.createIndex({ user_id: 1 })
-db.tags.createIndex({ user_id: 1 })
 
 db.task_history.createIndex({ task_id: 1 })
 
-print("Database initialized successfully.")
+print("Database initialized successfully.");

@@ -36,7 +36,7 @@ const Sidebar = ({
 
             <div className="p-6 mb-4 flex items-center gap-3 overflow-hidden">
                 <div className="shrink-0 w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold shadow-lg shadow-blue-200">
-                    W
+                    TF
                 </div>
                 <div className={`flex flex-col transition-all duration-300 ease-in-out ${isCollapsed ? 'w-0 opacity-0 invisible' : 'w-auto opacity-100 visible'}`}>
                     <h1 className="font-extrabold text-lg leading-tight whitespace-nowrap bg-clip-text text-transparent bg-linear-to-r from-blue-600 to-green-600">

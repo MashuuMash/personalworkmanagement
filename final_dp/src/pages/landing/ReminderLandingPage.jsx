@@ -43,10 +43,7 @@ export default function ReminderLandingPage() {
     <div className="min-h-screen bg-white text-gray-800">
       <header className="border-b">
         <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
-          <h1 className="text-xl font-semibold text-blue-600">TaskFlow</h1>
-          <button className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">
-            Đăng nhập
-          </button>
+          <h1 className="text-3xl font-semibold text-blue-600">TaskFlow</h1>
         </div>
       </header>
 
@@ -100,7 +97,7 @@ export default function ReminderLandingPage() {
       </section>
       
       <footer className="text-center py-6 text-gray-500 text-sm">
-        © {new Date().getFullYear()} TaskFlow
+        © {new Date().getFullYear()} TaskFlow - By TTK
       </footer>
     </div>
   );
