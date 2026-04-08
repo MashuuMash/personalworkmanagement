@@ -93,7 +93,9 @@ npm install
 
 npm run dev
 ```
+
 *(The frontend will typically start on `http://localhost:5173`)*
+
 
 ## Authors
 - 523H0039 - Pham Nguyen Duy Khang
