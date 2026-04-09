@@ -12,6 +12,7 @@ In addition, the core of the project is the **fluent application of Software Des
 a real-world development environment (Backend & Frontend) to optimize architecture, making the code 
 readable, maintainable, and easily extensible.
 
+
 ## Technologies Used
 The system is designed with a Client-Server architecture (RESTful API), utilizing modern technologies:
 
