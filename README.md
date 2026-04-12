@@ -100,5 +100,5 @@ npm run dev
 
 ## Authors
 - 523H0039 - Pham Nguyen Duy Khang
-- 523h0094 - Nguyen Quoc Thang
+- 523h0094 - Nguyen Quoc Thang 
 - 523H0097 - Nguyen Cong Thinh
