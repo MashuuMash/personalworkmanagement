@@ -1,4 +1,4 @@
-# Personal Work Management
+﻿# Personal Work Management
 
 ## Project Description
 The **Personal Work Management** system is a comprehensive web application designed to help users 
@@ -56,20 +56,15 @@ Before running the application, you need to set up the initial data in MongoDB:
 
 1.  **Open MongoDB Compass**: Connect to your local server at `mongodb://localhost:27017`.
     *   You need to create a new database named `PersonalWorkManagement` and a collection named `users`.
+
 2.  **Select Database**: Open the **_mongosh_** terminal by pressing the button **Open MongoDB Shell** on the top right toolbar.
+
 3.  **Run Script**:
     *   Type `use PersonalWorkManagement` if you not using the correct database and press Enter.
     *   Open the file [init_database.txt](file:///c:/Others/Personal/School/DesignPattern/Final/ttk-personalworkmanagement/init_database.txt) in the root directory.
     *   Copy **all** content from that file and paste it directly into the **_mongosh_** terminal.
     *   Press **Enter** to execute. You should see a success message: `"Database initialized successfully."`
 
-### Test Accounts
-You can use the following accounts to test the application:
-
-| Name             | Email               | Password      |
-|------------------|---------------------|---------------|
-| Alice Kingsleigh | `alice@example.com` | `Alice12345@` |
-| Bob Slavic       | `bob@example.com`   | `Bob12345@`   |
 
 ### Option 1: Run all using PowerShell Script (Windows)
 In the root directory of the project, open PowerShell and run the automation script: 
@@ -105,6 +100,13 @@ npm run dev
 
 *(The frontend will typically start on `http://localhost:5173`)*
 
+### Test Accounts
+You can use the following accounts to test the application:
+
+| Name             | Email               | Password      |
+|------------------|---------------------|---------------|
+| Alice Kingsleigh | `alice@example.com` | `Alice12345@` |
+| Bob Slavic       | `bob@example.com`   | `Bob12345@`   |
 
 ## Authors
 - 523H0039 - Pham Nguyen Duy Khang
