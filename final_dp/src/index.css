@@ -1,32 +1,61 @@
 @import "tailwindcss";
 
-@theme {
-  --color-main-bg: #f3f4f6;
-  --color-card-bg: #ffffff;
-  --color-text-base: #1f2937;
+:root {
+  --bg-main: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #ffffff;
+  --bg-input: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --border-base: #e2e8f0;
+  --border-dim: #f1f5f9;
+  --accent-blue: #2563eb;
+  --shadow-color: rgba(0, 0, 0, 0.05);
 }
 
 .dark {
-  --color-main-bg: #0f172a;
-  --color-card-bg: #1e293b;
-  --color-text-base: #f9fafb;
+  --bg-main: #0f172a;
+  --bg-surface: #1e293b;
+  --bg-sidebar: #0f172a; /* Slightly darker than surface for sidebar */
+  --bg-input: #334155;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border-base: #334155;
+  --border-dim: #1e293b;
+  --accent-blue: #3b82f6;
+  --shadow-color: rgba(0, 0, 0, 0.3);
   
-  background-color: var(--color-main-bg);
-  color: var(--color-text-base);
+  background-color: var(--bg-main);
+  color: var(--text-primary);
 }
 
+/* Global Smooth Transitions */
+* {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 200ms;
+}
+
+/* Fallback for components still using light classes implicitly */
+.dark body {
+  background-color: var(--bg-main);
+}
 .dark .bg-white {
-  background-color: var(--color-card-bg) !important;
+  background-color: var(--bg-surface) !important;
 }
-
-.dark .bg-gray-100 {
-  background-color: var(--color-main-bg) !important;
+.dark .bg-gray-100, .dark .bg-gray-50 {
+  background-color: var(--bg-input) !important;
 }
-
 .dark .text-gray-800, .dark .text-gray-700 {
-  color: var(--color-text-base) !important;
+  color: var(--text-primary) !important;
 }
-
-.dark .border-gray-200, .dark .border-gray-100 {
-  border-color: #334155 !important;
+.dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400 {
+  color: var(--text-secondary) !important;
+}
+.dark .border-gray-200, .dark .border-gray-100, .dark .border-gray-50 {
+  border-color: var(--border-base) !important;
+}
+.dark .shadow-sm, .dark .shadow-md, .dark .shadow-lg, .dark .shadow-xl {
+  box-shadow: 0 4px 12px var(--shadow-color) !important;
 }

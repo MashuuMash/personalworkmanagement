@@ -20,7 +20,7 @@ const ListView = ({ tasks, onTaskClick, categories, refreshTrigger, onRestore })
 
         return (
             <div className="flex items-center gap-3">
-                <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden w-20 md:w-24">
+                <div className="flex-1 h-1.5 bg-[var(--bg-input)] rounded-full overflow-hidden w-20 md:w-24">
                     <div
                         className={`h-full transition-all duration-500 ${percent === 100 ? 'bg-green-500' : 'bg-blue-500'}`}
                         style={{ width: `${percent}%` }}
@@ -32,10 +32,10 @@ const ListView = ({ tasks, onTaskClick, categories, refreshTrigger, onRestore })
     };
 
     return (
-        <div className="w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white transition-all shadow-sm">
+        <div className="w-full overflow-x-auto rounded-2xl border border-[var(--border-base)] bg-[var(--bg-surface)] transition-all shadow-sm">
             <div className="min-w-175 md:min-w-full flex flex-col">
 
-                <div className="grid grid-cols-12 gap-4 px-6 py-4 border-b border-gray-100 text-[10px] font-black uppercase tracking-widest text-gray-400 items-center">
+                <div className="grid grid-cols-12 gap-4 px-6 py-4 border-b border-[var(--border-dim)] text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] items-center">
                     <div className="col-span-5 md:col-span-4 lg:col-span-4">Tiêu đề</div>
                     <div className="hidden md:block md:col-span-2 text-center">Danh mục</div>
                     <div className="col-span-3 md:col-span-2 text-center">Tiến độ</div>
@@ -51,11 +51,11 @@ const ListView = ({ tasks, onTaskClick, categories, refreshTrigger, onRestore })
                             <div
                                 key={task.id}
                                 onClick={() => onTaskClick(task)}
-                                className="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-gray-50/80 transition-all cursor-pointer group"
+                                className="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-gray-50/80 dark:hover:bg-slate-800/50 transition-all cursor-pointer group"
                             >
                                 <div className="col-span-5 md:col-span-4 lg:col-span-4 flex items-center gap-3 min-w-0">
                                     {task.status === 'DONE' && <CheckCircle2 size={18} className="text-green-500 shrink-0" />}
-                                    <span className={`text-sm font-bold truncate ${task.status === 'DONE' ? 'line-through opacity-40' : 'text-gray-700'}`}>
+                                    <span className={`text-sm font-bold truncate ${task.status === 'DONE' ? 'line-through opacity-40' : 'text-[var(--text-primary)]'}`}>
                                         {task.title}
                                     </span>
                                 </div>

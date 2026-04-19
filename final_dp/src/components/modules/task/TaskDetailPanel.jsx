@@ -9,9 +9,24 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
   const panelRef = useRef(null);
 
   const PRIORITY_MAP = {
-    HIGH: { bg: "bg-red-50", text: "text-red-600", border: "border-red-100", dot: "bg-red-500" },
-    MEDIUM: { bg: "bg-amber-50", text: "text-amber-600", border: "border-amber-100", dot: "bg-amber-500" },
-    LOW: { bg: "bg-emerald-50", text: "text-emerald-600", border: "border-emerald-100", dot: "bg-emerald-500" }
+    HIGH: { 
+      bg: "bg-red-50 dark:bg-red-950/30", 
+      text: "text-red-600 dark:text-red-400", 
+      border: "border-red-100 dark:border-red-900/30", 
+      dot: "bg-red-500" 
+    },
+    MEDIUM: { 
+      bg: "bg-amber-50 dark:bg-amber-950/30", 
+      text: "text-amber-600 dark:text-amber-400", 
+      border: "border-amber-100 dark:border-amber-900/30", 
+      dot: "bg-amber-500" 
+    },
+    LOW: { 
+      bg: "bg-emerald-50 dark:bg-emerald-950/30", 
+      text: "text-emerald-600 dark:text-emerald-400", 
+      border: "border-emerald-100 dark:border-emerald-900/30", 
+      dot: "bg-emerald-500" 
+    }
   };
 
   const style = task ? (PRIORITY_MAP[task.priority] || PRIORITY_MAP.LOW) : PRIORITY_MAP.LOW;
@@ -149,8 +164,8 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
   if (!task) return null;
 
   return (
-    <div ref={panelRef} className="fixed right-0 top-0 w-[420px] h-full bg-white border-l border-gray-200 shadow-2xl z-[100] flex flex-col animate-in slide-in-from-right duration-300">
-      <div className="p-6 border-b border-gray-50 flex justify-between items-start bg-white">
+    <div ref={panelRef} className="fixed right-0 top-0 w-[420px] h-full bg-[var(--bg-surface)] border-l border-[var(--border-base)] shadow-2xl z-[100] flex flex-col animate-in slide-in-from-right duration-300">
+      <div className="p-6 border-b border-[var(--border-dim)] flex justify-between items-start bg-[var(--bg-surface)]">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Target size={14} className="text-blue-600" />
@@ -186,13 +201,13 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
             {task.title}
           </h3>
 
-          <div className="flex items-center gap-1 p-1 bg-gray-50 rounded-2xl w-fit border border-gray-100">
+          <div className="flex items-center gap-1 p-1 bg-[var(--bg-input)] rounded-2xl w-fit border border-[var(--border-base)]">
             {['TODO', 'IN_PROGRESS', 'DONE'].map((status) => (
               <div
                 key={status}
                 className={`px-4 py-1.5 text-[10px] font-extrabold rounded-xl transition-all ${task.status === status
-                  ? 'bg-white text-blue-600 shadow-sm border border-gray-100'
-                  : 'text-gray-400'
+                  ? 'bg-[var(--bg-surface)] text-blue-600 dark:text-blue-400 shadow-sm border border-[var(--border-base)]'
+                  : 'text-gray-400 dark:text-gray-500'
                   }`}
               >
                 {status}
@@ -207,8 +222,8 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
             <p className={`text-sm font-bold ${style.text}`}>{task.priority}</p>
           </div>
 
-          <div className="p-4 rounded-3xl border-2 border-gray-50 bg-gray-50/30 text-gray-600">
-            <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">Hạn chót</p>
+          <div className="p-4 rounded-3xl border border-[var(--border-base)] bg-[var(--bg-input)] text-[var(--text-primary)]">
+            <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">Hạn chót</p>
             <p className="text-sm font-bold">{formatDate(task.deadline)}</p>
           </div>
         </div>
@@ -217,7 +232,7 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
           <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
             <LayoutList size={14} className="text-blue-500" /> Mô tả công việc
           </h4>
-          <div className="text-sm text-gray-600 leading-relaxed bg-white border border-gray-100 p-5 rounded-3xl shadow-sm">
+          <div className="text-sm text-[var(--text-secondary)] leading-relaxed bg-[var(--bg-surface)] border border-[var(--border-base)] p-5 rounded-3xl shadow-sm">
             {task.description || "Không có nội dung mô tả cụ thể."}
           </div>
         </div>
@@ -256,7 +271,7 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
               {subtasks.map(sub => {
                 const isDone = sub.status === 'DONE';
                 return (
-                  <div key={sub.id} className="group bg-white p-4 rounded-2xl border border-gray-100 flex items-center justify-between shadow-sm hover:border-gray-200 transition-all">
+                  <div key={sub.id} className="group bg-[var(--bg-surface)] p-4 rounded-2xl border border-[var(--border-base)] flex items-center justify-between shadow-sm hover:border-gray-200 dark:hover:border-slate-600 transition-all">
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => handleToggleSubtask(sub)}
@@ -299,7 +314,7 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
                   <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full border-4 border-white shadow-sm transition-colors ${isSubtaskAction ? 'bg-purple-500' : 'bg-blue-500'
                     }`}></div>
 
-                  <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:border-blue-100 transition-all">
+                  <div className="bg-[var(--bg-surface)] p-4 rounded-2xl border border-[var(--border-base)] shadow-sm hover:border-blue-100 dark:hover:border-blue-900/50 transition-all">
                     <div className="flex justify-between items-start mb-2">
                       <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${isSubtaskAction ? 'bg-purple-50 text-purple-600' : 'bg-blue-50 text-blue-600'
                         }`}>
@@ -341,7 +356,7 @@ const TaskDetailPanel = ({ task, onClose, onComplete, onDelete, onEdit, refreshT
         </div>
       </div>
 
-      <div className="p-6 border-t border-gray-100 bg-white flex gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.02)]">
+      <div className="p-6 border-t border-[var(--border-base)] bg-[var(--bg-surface)] flex gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.02)] dark:shadow-none">
         <button
           onClick={onComplete}
           className="flex-1 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl py-4 flex items-center justify-center gap-2 shadow-xl shadow-blue-100 transition-all font-bold text-sm active:scale-95"

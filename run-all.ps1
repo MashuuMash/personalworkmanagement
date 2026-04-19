@@ -13,4 +13,3 @@ foreach ($svc in $services) {
     $cmd  = $svc.Command
     Start-Process powershell -ArgumentList "-NoExit", "Set-Location `"$path`"; $cmd"
 }
-

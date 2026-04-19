@@ -3,9 +3,24 @@ import { Clock, CheckCircle, MoreVertical, RotateCcw } from 'lucide-react';
 
 const Taskcard = ({ task, onClick, categories, refreshTrigger, onRestore }) => {
   const PRIORITY_MAP = {
-    HIGH: { bg: "bg-red-50", text: "text-red-600", border: "border-red-100", dot: "bg-red-500" },
-    MEDIUM: { bg: "bg-amber-50", text: "text-amber-600", border: "border-amber-100", dot: "bg-amber-500" },
-    LOW: { bg: "bg-emerald-50", text: "text-emerald-600", border: "border-emerald-100", dot: "bg-emerald-500" }
+    HIGH: { 
+      bg: "bg-red-50 dark:bg-red-950/30", 
+      text: "text-red-600 dark:text-red-400", 
+      border: "border-red-100 dark:border-red-900/30", 
+      dot: "bg-red-500" 
+    },
+    MEDIUM: { 
+      bg: "bg-amber-50 dark:bg-amber-950/30", 
+      text: "text-amber-600 dark:text-amber-400", 
+      border: "border-amber-100 dark:border-amber-900/30", 
+      dot: "bg-amber-500" 
+    },
+    LOW: { 
+      bg: "bg-emerald-50 dark:bg-emerald-950/30", 
+      text: "text-emerald-600 dark:text-emerald-400", 
+      border: "border-emerald-100 dark:border-emerald-900/30", 
+      dot: "bg-emerald-500" 
+    }
   };
 
   const currentStyle = PRIORITY_MAP[task.priority] || PRIORITY_MAP.LOW;

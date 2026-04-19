@@ -29,8 +29,8 @@ const Sidebar = ({
     };
 
     return (
-        <div className={`h-screen bg-white border-r border-gray-200 transition-all duration-300 relative flex flex-col ${isCollapsed ? 'w-20' : 'w-72'} `}>
-            <button onClick={toggleSidebar} className="absolute -right-3 top-10 bg-white border border-gray-200 shadow-sm rounded-full p-1 hover:bg-blue-50 text-blue-600 z-50">
+        <div className={`h-screen bg-[var(--bg-sidebar)] border-r border-[var(--border-base)] transition-all duration-300 relative flex flex-col ${isCollapsed ? 'w-20' : 'w-72'} `}>
+            <button onClick={toggleSidebar} className="absolute -right-3 top-10 bg-[var(--bg-surface)] border border-[var(--border-base)] shadow-sm rounded-full p-1 hover:bg-blue-50 dark:hover:bg-blue-900/30 text-blue-600 z-50 transition-colors">
                 {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
             </button>
 
@@ -123,7 +123,10 @@ const Sidebar = ({
                             <div
                                 key={cat.id}
                                 onClick={() => onFilterChange(`CAT_${cat.id}`)}
-                                className={`flex items-center rounded-xl cursor-pointer group transition-colors ${activeFilter === `CAT_${cat.id}` ? 'bg-blue-50 text-blue-600 font-bold' : 'hover:bg-gray-50 text-gray-600'} ${isCollapsed ? 'justify-center p-3' : 'justify-between px-3 py-2'}`}
+                                className={`flex items-center rounded-xl cursor-pointer group transition-all duration-200 ${activeFilter === `CAT_${cat.id}` 
+                                    ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold shadow-sm' 
+                                    : 'hover:bg-gray-50 dark:hover:bg-slate-800 text-gray-600 dark:text-gray-400'} 
+                                    ${isCollapsed ? 'justify-center p-3' : 'justify-between px-3 py-2'}`}
                             >
                                 <div className="flex items-center gap-3 min-w-0">
                                     <div className={`w-2 h-2 rounded-full shrink-0 ${cat.color} ${isCollapsed ? 'mx-auto' : ''}`}></div>
@@ -131,7 +134,7 @@ const Sidebar = ({
                                         {cat.name}
                                     </span>
                                 </div>
-                                <span className={`text-xs text-gray-400 group-hover:text-blue-500 shrink-0 transition-all duration-300 ${isCollapsed ? 'w-0 opacity-0 hidden' : 'w-auto opacity-100'}`}>
+                                <span className={`text-xs text-gray-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 shrink-0 transition-all duration-300 ${isCollapsed ? 'w-0 opacity-0 hidden' : 'w-auto opacity-100'}`}>
                                     {cat.count || 0}
                                 </span>
                             </div>
@@ -186,7 +189,10 @@ const Sidebar = ({
 const SidebarItem = ({ icon, label, count, isCollapsed, active, onClick, badgeCount }) => (
     <div
         onClick={onClick}
-        className={`flex items-center p-3 rounded-xl cursor-pointer transition-all duration-300 ${active ? 'bg-blue-50 text-blue-600 font-bold shadow-sm' : 'text-gray-500 hover:bg-gray-50'} ${isCollapsed ? 'justify-center' : 'justify-between'}`}
+        className={`flex items-center p-3 rounded-xl cursor-pointer transition-all duration-300 ${active 
+            ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold shadow-sm' 
+            : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800'} 
+            ${isCollapsed ? 'justify-center' : 'justify-between'}`}
     >
         <div className="flex items-center gap-3 min-w-0">
             <div className="relative shrink-0 w-6 h-6 flex items-center justify-center">

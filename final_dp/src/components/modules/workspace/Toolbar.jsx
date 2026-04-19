@@ -18,7 +18,7 @@ const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo, catego
     window.location.href = "http://localhost:8080/api/tasks/export";
   };
   return (
-    <div className="flex justify-between items-center p-4 bg-white border-b border-gray-200">
+    <div className="flex justify-between items-center p-4 bg-[var(--bg-surface)] border-b border-[var(--border-base)]">
       <div className="flex items-center gap-3 w-1/2">
         <div className="relative w-full max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -26,14 +26,14 @@ const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo, catego
             type="text"
             placeholder="Tìm kiếm task..."
             onChange={(e) => onSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-gray-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all border-none"
+            className="w-full pl-10 pr-4 py-2 bg-[var(--bg-input)] rounded-lg text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all border-none"
           />
         </div>
 
         <div className="relative">
           <button
             onClick={() => setIsFilterOpen(!isFilterOpen)}
-            className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 rounded-xl border border-gray-200 text-sm font-bold transition-all active:scale-95"
+            className="flex items-center gap-2 px-4 py-2 text-[var(--text-secondary)] hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800 rounded-xl border border-[var(--border-base)] text-sm font-bold transition-all active:scale-95"
           >
             <Filter size={16} />
             <span>Lọc</span>
@@ -50,7 +50,7 @@ const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo, catego
         <div className="flex items-center gap-1 pl-3 border-l border-gray-200">
           <button
             title="Nhập từ Excel/CSV (Adapter Pattern)"
-            className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all"
+            className="p-2 text-[var(--text-muted)] hover:text-green-600 dark:hover:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-all"
             onClick={() => fileInputRef.current.click()}
           >
             <Upload size={18} />
@@ -79,14 +79,14 @@ const Toolbar = ({ viewMode, setViewMode, onSearch, onImportData, onUndo, catego
         </div>
       </div>
 
-      <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200">
-        <button onClick={() => setViewMode('GRID')} className={`p-2 rounded-lg ${viewMode === 'GRID' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-400'}`}>
+      <div className="flex bg-[var(--bg-input)] p-1.5 rounded-xl border border-[var(--border-base)]">
+        <button onClick={() => setViewMode('GRID')} className={`p-2 rounded-lg transition-all ${viewMode === 'GRID' ? 'bg-[var(--bg-surface)] shadow-sm text-blue-600 dark:text-blue-400' : 'text-[var(--text-muted)]'}`}>
           <LayoutGrid size={18} />
         </button>
-        <button onClick={() => setViewMode('LIST')} className={`p-2 rounded-lg ${viewMode === 'LIST' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-400'}`}>
+        <button onClick={() => setViewMode('LIST')} className={`p-2 rounded-lg transition-all ${viewMode === 'LIST' ? 'bg-[var(--bg-surface)] shadow-sm text-blue-600 dark:text-blue-400' : 'text-[var(--text-muted)]'}`}>
           <List size={18} />
         </button>
-        <button onClick={() => setViewMode('CALENDAR')} className={`p-2 rounded-lg ${viewMode === 'CALENDAR' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-400'}`}>
+        <button onClick={() => setViewMode('CALENDAR')} className={`p-2 rounded-lg transition-all ${viewMode === 'CALENDAR' ? 'bg-[var(--bg-surface)] shadow-sm text-blue-600 dark:text-blue-400' : 'text-[var(--text-muted)]'}`}>
           <Calendar size={18} />
         </button>
       </div>

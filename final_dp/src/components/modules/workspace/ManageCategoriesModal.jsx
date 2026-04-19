@@ -68,11 +68,11 @@ const ManageCategoriesModal = ({ isOpen, onClose, categories, onRefresh, onOpenE
   return (
     <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/30 backdrop-blur-sm" onClick={onClose}>
       <div 
-        className="bg-white rounded-3xl w-[400px] shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200"
+        className="bg-[var(--bg-surface)] rounded-3xl w-[400px] shadow-2xl border border-[var(--border-base)] overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-gray-50 flex justify-between items-center bg-white">
-          <h2 className="text-lg font-black text-gray-800 flex items-center gap-2">
+        <div className="px-6 py-4 border-b border-[var(--border-dim)] flex justify-between items-center bg-[var(--bg-surface)]">
+          <h2 className="text-lg font-black text-[var(--text-primary)] flex items-center gap-2">
             <Settings2 size={20} className="text-blue-600" />
             Quản Lý Danh Mục
           </h2>
@@ -81,8 +81,8 @@ const ManageCategoriesModal = ({ isOpen, onClose, categories, onRefresh, onOpenE
           </button>
         </div>
 
-        <div className="p-4 bg-gray-50/50 flex items-center justify-between border-b border-gray-100">
-          <label className="flex items-center gap-3 cursor-pointer text-sm font-bold text-gray-600 select-none">
+        <div className="p-4 bg-[var(--bg-input)] flex items-center justify-between border-b border-[var(--border-base)]">
+          <label className="flex items-center gap-3 cursor-pointer text-sm font-bold text-[var(--text-secondary)] select-none">
             <input 
               type="checkbox" 
               className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
@@ -109,7 +109,7 @@ const ManageCategoriesModal = ({ isOpen, onClose, categories, onRefresh, onOpenE
             <p className="text-center text-sm text-gray-400 font-medium py-4">Chưa có danh mục nào</p>
           ) : (
             categories.map(cat => (
-              <div key={cat.id} className="flex items-center justify-between p-3 bg-white border border-gray-100 rounded-xl hover:border-blue-100 hover:shadow-sm transition-all group">
+              <div key={cat.id} className="flex items-center justify-between p-3 bg-[var(--bg-surface)] border border-[var(--border-base)] rounded-xl hover:border-blue-100 dark:hover:border-blue-900/50 hover:shadow-sm transition-all group">
                 <div className="flex items-center gap-3">
                   <input 
                     type="checkbox"

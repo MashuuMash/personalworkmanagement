@@ -18,14 +18,14 @@ db.users.insertMany([
     "_id": ObjectId("69c8dfe0adcfa5efa0f779e8"),
     "fullName": "Alice Kingsleigh",
     "email": "alice@example.com",
-    "hashedPassword": "$2a$10$TNC12oDGRSjcur3YYmzDaezC1zQKiZXB4jTOg8pJUfRv79LTltXWm",
+    "hashedPassword": "$2a$10$b7VJ8Tot3uAVjBKzM55a2O8U/.1tO5iJnys8Dv2FUiXr.4Xau.B1i",
     "_class": "com.nhomttk.personalworkmanagement.model.User"
   },
   {
     "_id": ObjectId("69c8e041adcfa5efa0f779ea"),
     "fullName": "Bob Slavic",
     "email": "bob@example.com",
-    "hashedPassword": "$2a$10$M.SI4HacHzyNeVhFBEvHSucOzbU0GlDiuerN6gCU7xzlr0FM2PICW",
+    "hashedPassword": "$2a$10$FgDOzsobZDPC8Y8ldeCw4.Bac7TEVSB8tGgy4noj0G2X8XFx0ugRm",
     "_class": "com.nhomttk.personalworkmanagement.model.User"
   }
 ])
@@ -78,7 +78,7 @@ db.tasks.insertMany([
     "category_id": "69c8e15eadcfa5efa0f779ed",
     "title": "Mua nguyên liệu",
     "description": "Ra chợ mua đồ ăn về để dành cho tuần sau",
-    "deadline": ISODate("2026-04-07T00:00:00.000Z"),
+    "deadline": ISODate("2026-05-27T00:00:00.000Z"),
     "priority": "MEDIUM",
     "status": "IN_PROGRESS",
     "_class": "SimpleTask"
@@ -149,7 +149,7 @@ db.tasks.insertMany([
     "category_id": "69c8e15eadcfa5efa0f779ed",
     "title": "Bố mẹ ghé thăm",
     "description": "Nấu vài món ngon tiếp đãi bố mẹ / nguyên liệu đã có sẵn trong tủ lạnh",
-    "deadline": ISODate("2026-04-15T00:00:00.000Z"),
+    "deadline": ISODate("2026-05-21T00:00:00.000Z"),
     "priority": "LOW",
     "status": "IN_PROGRESS",
     "_class": "SimpleTask"
@@ -231,7 +231,7 @@ db.tasks.insertMany([
     "category_id": "69c8e174adcfa5efa0f779ee",
     "title": "Sale cuối tuần",
     "description": "Lotte mart có sale giảm giá son môi cuối tuần này",
-    "deadline": ISODate("2026-04-04T00:00:00.000Z"),
+    "deadline": ISODate("2026-05-23T00:00:00.000Z"),
     "priority": "MEDIUM",
     "status": "IN_PROGRESS",
     "_class": "SimpleTask"
@@ -313,7 +313,7 @@ db.tasks.insertMany([
     "category_id": "69c8e18aadcfa5efa0f779ef",
     "title": "Gặp đối tác làm việc",
     "description": "Gặp đối tác để xin kí hợp đồng",
-    "deadline": ISODate("2026-04-05T00:00:00.000Z"),
+    "deadline": ISODate("2026-05-12T00:00:00.000Z"),
     "priority": "HIGH",
     "status": "TODO",
     "_class": "SimpleTask"
@@ -389,7 +389,7 @@ db.tasks.insertMany([
     "category_id": "69c8ec55adcfa5efa0f77a2f",
     "title": "Hoàn thiện trang Landing",
     "description": "Làm xong landing để triển khai trang chính",
-    "deadline": ISODate("2026-04-01T00:00:00.000Z"),
+    "deadline": ISODate("2026-05-02T00:00:00.000Z"),
     "priority": "MEDIUM",
     "status": "IN_PROGRESS",
     "_class": "SimpleTask"
@@ -445,7 +445,7 @@ db.tasks.insertMany([
     "category_id": "69c8ec55adcfa5efa0f77a2f",
     "title": "Hoàn thiện trang Workspace",
     "description": "Trang chính của đồ án",
-    "deadline": ISODate("2026-04-10T00:00:00.000Z"),
+    "deadline": ISODate("2026-05-14T00:00:00.000Z"),
     "priority": "LOW",
     "status": "IN_PROGRESS",
     "_class": "SimpleTask"
@@ -1484,6 +1484,66 @@ db.task_history.insertMany([
     "new_status": "TODO",
     "changed_at": ISODate("2026-03-29T09:14:39.082Z"),
     "description": "Apply views",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69e49dd0de918358a29de4c6"),
+    "task_id": 1,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-04-19T09:18:08.961Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69e49de1de918358a29de4c7"),
+    "task_id": 8,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-04-19T09:18:25.205Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69e49df2de918358a29de4c8"),
+    "task_id": 16,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-04-19T09:18:42.604Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69e49e00de918358a29de4c9"),
+    "task_id": 24,
+    "action": "UPDATE_TASK",
+    "old_status": "TODO",
+    "new_status": "TODO",
+    "changed_at": ISODate("2026-04-19T09:18:56.092Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69e49f54de918358a29de4cc"),
+    "task_id": 38,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-04-19T09:24:36.669Z"),
+    "description": "Task chính",
+    "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
+  },
+  {
+    "_id": ObjectId("69e49f6cde918358a29de4cd"),
+    "task_id": 32,
+    "action": "UPDATE_TASK",
+    "old_status": "IN_PROGRESS",
+    "new_status": "IN_PROGRESS",
+    "changed_at": ISODate("2026-04-19T09:25:00.212Z"),
+    "description": "Task chính",
     "_class": "com.nhomttk.personalworkmanagement.model.TaskHistory"
   }
 ])

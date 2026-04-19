@@ -63,6 +63,14 @@ Before running the application, you need to set up the initial data in MongoDB:
     *   Copy **all** content from that file and paste it directly into the **_mongosh_** terminal.
     *   Press **Enter** to execute. You should see a success message: `"Database initialized successfully."`
 
+### Test Accounts
+You can use the following accounts to test the application:
+
+| Name             | Email               | Password      |
+|------------------|---------------------|---------------|
+| Alice Kingsleigh | `alice@example.com` | `Alice12345@` |
+| Bob Slavic       | `bob@example.com`   | `Bob12345@`   |
+
 ### Option 1: Run all using PowerShell Script (Windows)
 In the root directory of the project, open PowerShell and run the automation script: 
 ```powershell

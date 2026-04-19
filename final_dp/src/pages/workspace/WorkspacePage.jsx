@@ -140,12 +140,23 @@ const WorkspacePage = () => {
 
         IMPORTANT: (ts) => {
             const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
             const nextWeek = new Date();
             nextWeek.setDate(today.getDate() + 7);
+            nextWeek.setHours(23, 59, 59, 999);
+
             return ts.filter(t => {
                 if (t.status === 'DONE') return false;
-                const d = new Date(t.deadline);
-                return t.priority === 'HIGH' || (d >= today && d <= nextWeek);
+                
+                const d = t.deadline ? new Date(t.deadline) : null;
+                const isOverdue = d && d < today;
+                
+                // Không lấy task quá hạn vào phần quan trọng
+                if (isOverdue) return false;
+
+                const isNearDeadline = d && d >= today && d <= nextWeek;
+                return t.priority === 'HIGH' || isNearDeadline;
             });
         },
         OVERDUE: (ts) => {
@@ -437,15 +448,22 @@ const WorkspacePage = () => {
 
     useEffect(() => {
         if (allTaskData.length > 0 && !hasShownWelcome) {
-
             const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
             const nextWeek = new Date();
             nextWeek.setDate(today.getDate() + 7);
+            nextWeek.setHours(23, 59, 59, 999);
 
             const importantCount = allTaskData.filter(t => {
-                const d = new Date(t.deadline);
-                const isNearDeadline = d >= today && d <= nextWeek;
-                return t.status !== 'DONE' && (t.priority === 'HIGH' || isNearDeadline);
+                if (t.status === 'DONE') return false;
+                
+                const d = t.deadline ? new Date(t.deadline) : null;
+                const isOverdue = d && d < today;
+                if (isOverdue) return false;
+
+                const isNearDeadline = d && d >= today && d <= nextWeek;
+                return t.priority === 'HIGH' || isNearDeadline;
             }).length;
 
             if (importantCount > 0) {
@@ -489,7 +507,7 @@ const WorkspacePage = () => {
         CALENDAR: <CalendarView tasks={displayTasks} onTaskClick={setSelectedTask} categories={categoriesWithColor} />
     };
     return (
-        <div className="flex h-screen bg-gray-100transition-colors duration-300">
+        <div className="flex h-screen bg-[var(--bg-main)] transition-colors duration-300">
             <Toaster position="top-center" reverseOrder={false} />
             <WelcomeModal
                 isOpen={isWelcomeOpen}
